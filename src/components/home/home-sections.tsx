@@ -162,6 +162,8 @@ export function TrustSection() {
 }
 
 export function FeaturedPackages({ packages }: { packages: DemoPackage[] }) {
+  if (packages.length === 0) return null;
+
   return (
     <section className="section-padding bg-muted/40">
       <div className="container-page">
@@ -170,15 +172,7 @@ export function FeaturedPackages({ packages }: { packages: DemoPackage[] }) {
           title="Start with a package. Make it yours."
           description="Configurable starting points — then customized to your date, location and vision."
         />
-        {packages.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center text-muted-foreground">
-            <p className="font-semibold text-foreground">Custom Event Planning</p>
-            <p className="mt-1 text-sm">Every celebration is uniquely tailored around your preferences and budget.</p>
-            <Link href="/plan-event" className="mt-4 inline-block">
-              <Button variant="primary">Plan Your Event</Button>
-            </Link>
-          </div>
-        ) : (
+        {false ? null : (
           <div className="grid gap-6 lg:grid-cols-3">
             {packages.slice(0, 3).map((pkg, i) => (
               <FadeIn key={pkg.id} delay={i * 0.08}>
@@ -266,15 +260,7 @@ export function FeaturedPhotographers({
           title="Meet photographers who capture the joy"
           description="Browse verified professionals — or include photography in your full event plan."
         />
-        {photographers.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center text-muted-foreground">
-            <p className="font-semibold text-foreground">Photographers Directory</p>
-            <p className="mt-1 text-sm">No registered photographers listed yet. We connect you with top verified talent.</p>
-            <Link href="/contact" className="mt-4 inline-block">
-              <Button variant="outline">Join as a Photographer</Button>
-            </Link>
-          </div>
-        ) : (
+        {photographers.length === 0 ? null : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {photographers.map((p, i) => (
               <FadeIn key={p.id} delay={i * 0.06}>
@@ -328,6 +314,8 @@ export function FeaturedPhotographers({
 }
 
 export function ReviewsSection({ reviews }: { reviews: DemoReview[] }) {
+  if (reviews.length === 0) return null;
+
   return (
     <section className="section-padding bg-muted/40">
       <div className="container-page">
@@ -336,12 +324,7 @@ export function ReviewsSection({ reviews }: { reviews: DemoReview[] }) {
           title="Moments people loved"
           description="Real celebrations planned and managed by ShapeMyMoment."
         />
-        {reviews.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border bg-white p-12 text-center text-muted-foreground">
-            <p className="font-semibold text-foreground">Client Reviews</p>
-            <p className="mt-1 text-sm">Be the first to share your event experience with ShapeMyMoment.</p>
-          </div>
-        ) : (
+        {false ? null : (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {reviews.slice(0, 6).map((review, i) => (
               <FadeIn key={review.id} delay={i * 0.05}>

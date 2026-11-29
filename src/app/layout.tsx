@@ -140,8 +140,11 @@ export const metadata: Metadata = {
   publisher: "ShapeMyMoment",
   category: "Wedding & Event Planning",
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-    apple: [{ url: "/apple-icon.svg", type: "image/svg+xml" }],
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    shortcut: "/favicon.svg",
   },
   openGraph: {
     type: "website",

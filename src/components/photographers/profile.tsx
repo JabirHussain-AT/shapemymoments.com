@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   MessageCircle,
   X,
+  Share2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -195,6 +196,15 @@ export function PhotographerProfile({
     );
   };
 
+  const shareProfile = () => {
+    const url = typeof window !== "undefined" ? window.location.href : "";
+    if (navigator.share) {
+      navigator.share({ title: p.name, text: `Check out ${p.name} on ShapeMyMoment`, url });
+    } else {
+      navigator.clipboard.writeText(url).then(() => toast.success("Profile link copied!"));
+    }
+  };
+
   const submitLead = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs: Record<string, string> = {};
@@ -263,6 +273,13 @@ export function PhotographerProfile({
                     <Badge className="bg-emerald-600 text-white font-bold gap-1 shadow-2xs">
                       🤝 Partnered with ShapeMyMoment
                     </Badge>
+                    <button
+                      onClick={shareProfile}
+                      title="Share profile & calendar"
+                      className="ml-auto flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-[11px] font-bold text-muted-foreground hover:text-foreground hover:border-primary/40 transition"
+                    >
+                      <Share2 className="h-3.5 w-3.5" /> Share Profile
+                    </button>
                   </div>
                   {p.location && (
                     <p className="mt-2 flex items-center gap-1 text-muted-foreground text-sm">
