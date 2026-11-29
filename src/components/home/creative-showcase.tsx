@@ -10,7 +10,6 @@ import {
   Star,
   Sparkles,
   ArrowUpRight,
-  MessageCircle,
   Search,
   Compass,
   Camera,
@@ -21,7 +20,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { formatCurrency, getWhatsAppUrl } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 import { filterCreativesList, type DemoCreative } from "@/lib/data";
 
 const CATEGORIES = [
@@ -122,15 +121,11 @@ export function CreativeShowcase({ creatives }: { creatives: DemoCreative[] }) {
               Verified photographers, henna artists, makeup specialists, hamper makers and cake bakers — browse profiles and book directly.
             </p>
           </div>
-          <a
-            href={getWhatsAppUrl("Hi ShapeMyMoment Team! I would like to inquire about creative partner services for my event.")}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Button className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs">
-              <MessageCircle className="h-4 w-4" /> Ask on WhatsApp
+          <Link href="/plan-event">
+            <Button className="gap-2 font-bold text-xs shadow-xs">
+              Plan My Event
             </Button>
-          </a>
+          </Link>
         </div>
 
         {/* Category Tabs */}
@@ -270,23 +265,11 @@ export function CreativeShowcase({ creatives }: { creatives: DemoCreative[] }) {
                           <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">🟢 Available</span>
                         )}
                       </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <a
-                          href={getWhatsAppUrl(`Hi ${creative.name}! I found you on ShapeMyMoment and would like to inquire about your ${creative.category} services.`)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="w-full"
-                        >
-                          <Button size="sm" className="w-full h-9 px-2 text-xs font-bold gap-1 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
-                            <MessageCircle className="h-3.5 w-3.5" /> Chat
-                          </Button>
-                        </a>
-                        <Link href={`/creatives/${creative.slug}`} prefetch={true}>
-                          <Button size="sm" variant="outline" className="w-full h-9 px-2 text-xs font-bold gap-1">
-                            Profile <ArrowUpRight className="h-3.5 w-3.5" />
-                          </Button>
-                        </Link>
-                      </div>
+                      <Link href={`/creatives/${creative.slug}`} prefetch={true} className="block w-full">
+                        <Button size="sm" className="w-full h-9 px-2 text-xs font-bold gap-1">
+                          View Profile & Book <ArrowUpRight className="h-3.5 w-3.5" />
+                        </Button>
+                      </Link>
                     </div>
                   </div>
                 </motion.div>
@@ -296,29 +279,18 @@ export function CreativeShowcase({ creatives }: { creatives: DemoCreative[] }) {
 
           {filtered.length === 0 && liveCreatives.length > 0 && (
             <div className="col-span-full rounded-2xl border border-border bg-card p-10 text-center space-y-4">
-              <div className="flex justify-center">
-                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600">
-                  <MessageCircle className="h-7 w-7" />
-                </span>
-              </div>
               <div>
                 <p className="text-base font-extrabold text-foreground">
                   No partners found{locationLabel ? ` in ${locationLabel}` : ""}
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground max-w-sm mx-auto">
-                  We&apos;re growing our network fast.{locationLabel ? ` We'll personally help you find the right partner in ${locationLabel}.` : " Chat with us and we'll find the right match."}
+                  {locationLabel ? `We're growing our network in ${locationLabel}. Submit an enquiry and we'll personally find the right partner for you.` : "Try adjusting your filters, or submit an enquiry and we'll find the right match."}
                 </p>
               </div>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <a
-                  href={getWhatsAppUrl(`Hi ShapeMyMoment! I am looking for a ${activeTab !== "All" ? activeTab.toLowerCase() : "creative partner"} in ${locationLabel || "South India"} for my event. Can you help?`)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Button className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2 font-bold">
-                    <MessageCircle className="h-4 w-4" /> Find My Partner via WhatsApp
-                  </Button>
-                </a>
+                <Link href="/plan-event">
+                  <Button className="gap-2 font-bold">Find My Partner</Button>
+                </Link>
                 <Button variant="outline" size="sm" onClick={() => { setActiveTab("All"); setSearchQuery(""); setSelectedLocation("All South India"); }}>
                   Clear Filters
                 </Button>
@@ -333,15 +305,11 @@ export function CreativeShowcase({ creatives }: { creatives: DemoCreative[] }) {
             <p className="text-sm font-semibold text-foreground">
               Need help choosing the right creative partner for your event?
             </p>
-            <a
-              href={getWhatsAppUrl("Hi ShapeMyMoment Team! I need help choosing the right creative partner for my event.")}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Button className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2 font-bold text-xs shrink-0">
-                <MessageCircle className="h-4 w-4" /> Chat with Our Team
+            <Link href="/plan-event">
+              <Button className="gap-2 font-bold text-xs shrink-0">
+                Start Planning <ArrowUpRight className="h-4 w-4" />
               </Button>
-            </a>
+            </Link>
           </div>
         )}
       </div>

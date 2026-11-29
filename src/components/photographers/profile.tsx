@@ -19,7 +19,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input, Textarea, Select, Label, FieldError } from "@/components/ui/input";
-import { formatCurrency, getWhatsAppUrl } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 import { EVENT_TYPES } from "@/types";
 import type { DemoPhotographer, DemoReview } from "@/lib/data";
 
@@ -72,20 +72,17 @@ function PublicAvailabilityCalendar({ bookedDates = [], name }: { bookedDates?: 
           <div key={`empty-${idx}`} className="h-9 rounded-lg bg-transparent" />
         ))}
         {days.map(({ dayNum, dateStr, isBooked }) => (
-          <a
+          <div
             key={dateStr}
-            href={getWhatsAppUrl(`Hi! I'd like to check date booking availability for ${name} on date ${dateStr}.`)}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={isBooked ? `Reserved on ${dateStr}` : `Available on ${dateStr} — Tap to inquire`}
-            className={`h-9 flex flex-col items-center justify-center rounded-lg font-bold transition text-xs ${
+            title={isBooked ? `Reserved on ${dateStr}` : `Available on ${dateStr}`}
+            className={`h-9 flex flex-col items-center justify-center rounded-lg font-bold text-xs ${
               isBooked
                 ? "bg-rose-500/15 text-rose-600 border border-rose-500/30 cursor-not-allowed opacity-80"
-                : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 cursor-pointer"
+                : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30"
             }`}
           >
             <span>{dayNum}</span>
-          </a>
+          </div>
         ))}
       </div>
     </div>
@@ -231,7 +228,7 @@ export function PhotographerProfile({
       });
       const json = await res.json();
       if (!json.success) throw new Error(json.error);
-      toast.success("Request sent successfully.");
+      toast.success("✅ We received your request! We'll get back to you within 10 minutes during working hours (8 AM – 10 PM IST).", { duration: 7000 });
       setShowForm(false);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Something went wrong");
@@ -384,16 +381,9 @@ export function PhotographerProfile({
                     <h2 className="flex items-center gap-2 text-base sm:text-lg font-bold">
                       <Camera className="h-5 w-5 text-primary shrink-0" /> Portfolio Showcase
                     </h2>
-                    <a
-                      href={getWhatsAppUrl(`Hi ShapeMyMoment Team! I am browsing ${p.name}'s portfolio showcase and would like to customize an event package for better planning and assurance.`)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full sm:w-auto"
-                    >
-                      <Button size="sm" variant="outline" className="w-full sm:w-auto text-xs font-bold gap-1.5 border-emerald-500/30 text-emerald-600">
-                        <MessageCircle className="h-3.5 w-3.5 shrink-0" /> Customize or Chat with Team
-                      </Button>
-                    </a>
+                    <Button size="sm" variant="outline" className="w-full sm:w-auto text-xs font-bold gap-1.5" onClick={() => setShowForm(true)}>
+                      <CalendarDays className="h-3.5 w-3.5 shrink-0" /> Send Enquiry
+                    </Button>
                   </div>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {p.portfolio
@@ -402,7 +392,6 @@ export function PhotographerProfile({
                         const imgUrl = typeof item === "string" ? item : (itemObj?.url || itemObj?.image || "");
                         if (!imgUrl) return null;
                         const caption = typeof item === "string" ? `Work ${i + 1}` : (itemObj?.caption || itemObj?.title || `${p.name} portfolio ${i + 1}`);
-                        const itemMsg = `Hi ShapeMyMoment Team! I am viewing ${p.name}'s portfolio item ("${caption}") and would like to customize this style or chat with your team for better planning & assurance.`;
                         return (
                           <div
                             key={i}
@@ -418,16 +407,9 @@ export function PhotographerProfile({
                             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
                             <div className="relative z-10 space-y-2">
                               <p className="text-xs font-bold text-white truncate">{caption}</p>
-                              <a
-                                href={getWhatsAppUrl(itemMsg)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="block w-full"
-                              >
-                                <Button size="sm" className="w-full h-8 text-[10px] sm:text-[11px] font-bold gap-1 bg-emerald-600 hover:bg-emerald-700 text-white px-2">
-                                  <MessageCircle className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">Customize or Chat with Team</span>
-                                </Button>
-                              </a>
+                              <Button size="sm" onClick={() => setShowForm(true)} className="w-full h-8 text-[10px] sm:text-[11px] font-bold gap-1 bg-primary hover:bg-primary/90 text-primary-foreground px-2">
+                                <CalendarDays className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">Enquire for My Event</span>
+                              </Button>
                             </div>
                           </div>
                         );
@@ -616,18 +598,13 @@ export function PhotographerProfile({
               ) : null}
             </div>
 
-            {/* Responsive Green Button (No Text Overflow) */}
-            <a
-              href={getWhatsAppUrl(`Hi! I would like to connect via ShapeMyMoment to inquire about booking ${p.name} (${p.category}).`)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block w-full"
+            <Button
+              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground gap-2 shadow-md font-extrabold text-sm py-3 h-auto rounded-2xl"
+              onClick={() => setShowForm(true)}
             >
-              <Button className="w-full max-w-full bg-emerald-600 hover:bg-emerald-700 text-white gap-2 shadow-md font-extrabold text-xs sm:text-sm py-3 px-3.5 h-auto leading-snug text-center whitespace-normal rounded-2xl flex items-center justify-center">
-                <MessageCircle className="h-4 w-4 shrink-0" />
-                <span>Connect via ShapeMyMoment (+91 80899 09386)</span>
-              </Button>
-            </a>
+              <CalendarDays className="h-4 w-4 shrink-0" />
+              <span>Book / Send Enquiry</span>
+            </Button>
 
             <div className="grid gap-2">
               <Button className="w-full font-bold text-xs" onClick={() => setShowForm(true)}>
