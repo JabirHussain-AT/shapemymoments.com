@@ -55,75 +55,112 @@ function SuggestCard({ p }: { p: DemoPhotographer }) {
   return (
     <Link
       href={`/photographers/${p.slug}`}
-      className="relative flex-none w-[82vw] max-w-[320px] rounded-2xl overflow-hidden shadow-md border border-border bg-card snap-start"
+      className="relative flex-none w-[76vw] max-w-[300px] rounded-3xl overflow-hidden shadow-xl snap-start active:scale-[0.97] transition-transform"
     >
       <div className="relative aspect-[3/4]">
-        <Image src={coverSrc} alt={p.name} fill className="object-cover" sizes="82vw" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-        {/* status dot */}
-        {getStatusDot(p.availability)}
-        {/* featured badge */}
-        {p.featured && (
-          <div className="absolute top-2 left-2">
-            <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-extrabold text-white shadow">
-              Suggested
-            </span>
-          </div>
-        )}
-        {/* bottom info */}
-        <div className="absolute bottom-0 left-0 right-0 p-3 space-y-0.5">
-          <div className="flex items-start justify-between gap-1">
-            <div className="min-w-0">
-              <p className="text-sm font-extrabold text-white leading-tight truncate">{p.name}</p>
-              <p className="flex items-center gap-1 text-[11px] text-white/80 truncate">
-                <MapPin className="h-3 w-3 shrink-0" />{p.location}
-              </p>
-            </div>
-            {hasReviews && (
-              <div className="shrink-0 flex items-center gap-0.5 rounded-full bg-white/20 backdrop-blur-sm px-1.5 py-0.5">
-                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                <span className="text-[11px] font-bold text-white">{p.rating.toFixed(1)}</span>
-              </div>
-            )}
-          </div>
-          <span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold text-white ${getCategoryColor(p.category)}`}>
+        <Image src={coverSrc} alt={p.name} fill className="object-cover" sizes="76vw" />
+
+        {/* Top fade for badge readability */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/85" />
+
+        {/* Top row */}
+        <div className="absolute top-0 left-0 right-0 flex items-center justify-between p-3">
+          <span className={`rounded-full px-2.5 py-1 text-[10px] font-black text-white tracking-wide ${getCategoryColor(p.category)}`}>
             {getCategoryShortLabel(p.category)}
           </span>
+          {p.availability === "available" && (
+            <span className="flex items-center gap-1 rounded-full bg-emerald-500/90 backdrop-blur-sm px-2 py-0.5 text-[9px] font-black text-white">
+              <span className="h-1.5 w-1.5 rounded-full bg-white" /> Available
+            </span>
+          )}
+          {p.availability === "limited" && (
+            <span className="flex items-center gap-1 rounded-full bg-amber-500/90 backdrop-blur-sm px-2 py-0.5 text-[9px] font-black text-white">
+              <span className="h-1.5 w-1.5 rounded-full bg-white" /> Limited
+            </span>
+          )}
         </div>
+
+        {/* Bottom info */}
+        <div className="absolute bottom-0 left-0 right-0 p-4 space-y-1.5">
+          {hasReviews && (
+            <div className="flex items-center gap-1">
+              {[...Array(Math.round(p.rating))].map((_, i) => (
+                <Star key={i} className="h-3 w-3 fill-amber-400 text-amber-400" />
+              ))}
+              <span className="text-[11px] font-bold text-white/90 ml-0.5">{p.rating.toFixed(1)}</span>
+            </div>
+          )}
+          <p className="text-base font-black text-white leading-tight">{p.name}</p>
+          <div className="flex items-center gap-1.5">
+            <MapPin className="h-3 w-3 text-white/70 shrink-0" />
+            <p className="text-[11px] text-white/80 font-medium truncate">{p.location}</p>
+          </div>
+          {p.startingPrice > 0 && (
+            <p className="text-[11px] text-white/70 font-semibold">
+              from <span className="text-white font-black">{formatCurrency(p.startingPrice)}</span>
+            </p>
+          )}
+        </div>
+
+        {p.verified && (
+          <div className="absolute top-11 right-3">
+            <BadgeCheck className="h-5 w-5 text-blue-400 drop-shadow" />
+          </div>
+        )}
       </div>
     </Link>
   );
 }
 
-/* ── Compact card (2-per-row grid) ────────────────────────────────── */
+/* ── Compact card (2-per-row grid, fully image-dominant) ───────────── */
 function CompactCard({ p }: { p: DemoPhotographer }) {
   const hasReviews = Number(p.reviewCount) > 0;
 
   return (
     <Link
       href={`/photographers/${p.slug}`}
-      className="relative flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xs hover:shadow-md transition"
+      className="relative overflow-hidden rounded-2xl shadow-md active:scale-[0.97] transition-transform"
     >
-      <div className="relative aspect-square">
+      <div className="relative aspect-[3/4]">
         <Image src={p.profilePhoto} alt={p.name} fill className="object-cover" sizes="50vw" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-        {getStatusDot(p.availability)}
-        {p.verified && (
-          <span className="absolute bottom-1.5 left-1.5 flex items-center gap-0.5 rounded-full bg-blue-600/90 px-1.5 py-0.5 text-[9px] font-bold text-white">
-            <BadgeCheck className="h-2.5 w-2.5" /> Verified
+
+        {/* Full gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+
+        {/* Top: category chip */}
+        <div className="absolute top-2 left-2">
+          <span className={`rounded-full px-2 py-0.5 text-[9px] font-black text-white ${getCategoryColor(p.category)}`}>
+            {getCategoryShortLabel(p.category)}
           </span>
+        </div>
+
+        {/* Top right: status dot */}
+        {p.availability === "available" && (
+          <span className="absolute top-2 right-2 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-[2.5px] ring-white shadow-md" />
         )}
-      </div>
-      <div className="p-2 space-y-0.5">
-        <p className="text-xs font-extrabold leading-tight text-foreground truncate">{p.name}</p>
-        <p className="flex items-center gap-0.5 text-[10px] text-muted-foreground truncate">
-          <MapPin className="h-2.5 w-2.5 shrink-0 text-primary" />{p.location}
-        </p>
-        {hasReviews && (
-          <p className="flex items-center gap-0.5 text-[10px] font-bold text-foreground">
-            <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />{p.rating.toFixed(1)}
+        {p.availability === "limited" && (
+          <span className="absolute top-2 right-2 h-2.5 w-2.5 rounded-full bg-amber-400 ring-[2.5px] ring-white shadow-md" />
+        )}
+
+        {/* Bottom: all info overlaid */}
+        <div className="absolute bottom-0 left-0 right-0 p-2.5 space-y-0.5">
+          {hasReviews && (
+            <div className="flex items-center gap-0.5">
+              <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />
+              <span className="text-[10px] font-black text-amber-300">{p.rating.toFixed(1)}</span>
+            </div>
+          )}
+          <p className="text-xs font-black text-white leading-tight truncate">{p.name}</p>
+          <p className="flex items-center gap-0.5 text-[10px] text-white/70 truncate">
+            <MapPin className="h-2.5 w-2.5 shrink-0" />{p.location}
           </p>
-        )}
+          {p.verified && (
+            <div className="flex items-center gap-0.5 pt-0.5">
+              <BadgeCheck className="h-3 w-3 text-blue-400" />
+              <span className="text-[9px] text-blue-300 font-bold">Verified</span>
+            </div>
+          )}
+        </div>
       </div>
     </Link>
   );
@@ -382,35 +419,51 @@ export function PhotographerDirectory({
           <>
             {/* ShapeMyMoment Suggests strip */}
             {suggests.length > 0 && !q && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-primary">
-                    ShapeMyMoment Suggests
-                  </p>
-                  {location && (
-                    <span className="text-[10px] text-muted-foreground font-semibold">{location}</span>
-                  )}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between px-0.5">
+                  <div>
+                    <p className="text-[11px] font-black uppercase tracking-widest text-primary">
+                      ShapeMyMoment Suggests
+                    </p>
+                    <p className="text-xs font-semibold text-muted-foreground mt-0.5">
+                      {location ? `Top picks in ${location}` : "Handpicked for you"}
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-black text-primary">
+                    {suggests.length} picks
+                  </span>
                 </div>
-                <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-none -mx-4 px-4 snap-x snap-mandatory">
+                <div className="flex gap-3 overflow-x-auto pb-3 scrollbar-none -mx-4 px-4 snap-x snap-mandatory">
                   {suggests.map((p) => <SuggestCard key={p.id} p={p} />)}
+                  {/* End spacer */}
+                  <div className="flex-none w-1" />
                 </div>
               </div>
             )}
 
-            {/* Explore All — 2-col grid */}
+            {/* Explore section */}
             {results.length > 0 ? (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
-                    {hasActiveFilters ? `${results.length} result${results.length !== 1 ? "s" : ""}` : "Explore All"}
-                  </p>
+              <div className="space-y-3 pt-1">
+                <div className="flex items-center justify-between px-0.5">
+                  <div>
+                    <p className="text-base font-black text-foreground tracking-tight">
+                      {hasActiveFilters ? "Results" : "Explore"}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground font-medium">
+                      {results.length} creative partner{results.length !== 1 ? "s" : ""}
+                      {location ? ` · ${location}` : ""}
+                    </p>
+                  </div>
                   {hasActiveFilters && (
-                    <button onClick={clearAll} className="text-[11px] font-bold text-primary">
-                      Clear
+                    <button
+                      onClick={clearAll}
+                      className="rounded-full border border-border px-3 py-1 text-[11px] font-bold text-muted-foreground hover:text-foreground transition"
+                    >
+                      Clear filters
                     </button>
                   )}
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2.5">
                   {results.map((p) => <CompactCard key={p.id} p={p} />)}
                 </div>
               </div>
