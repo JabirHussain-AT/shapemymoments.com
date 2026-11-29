@@ -1,106 +1,39 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { MapPin, Search, X, Sparkles, CheckCircle2 } from "lucide-react";
+import { MapPin, ChevronRight, X } from "lucide-react";
+import { DISTRICTS } from "@/lib/locations";
+import { toast } from "sonner";
 
-const LOCATIONS = [
-  // Wayanad
-  { id: "wayanad", label: "Wayanad", state: "Kerala", region: "North Kerala", emoji: "🌿" },
-  { id: "kalpetta", label: "Kalpetta", state: "Kerala", region: "Wayanad", emoji: "🌿" },
-  { id: "sulthan-bathery", label: "Sulthan Bathery", state: "Kerala", region: "Wayanad", emoji: "🌿" },
-  { id: "mananthavady", label: "Mananthavady", state: "Kerala", region: "Wayanad", emoji: "🌿" },
-  // Kozhikode
-  { id: "kozhikode", label: "Kozhikode", state: "Kerala", region: "North Kerala", emoji: "🌊" },
-  { id: "calicut", label: "Calicut City", state: "Kerala", region: "Kozhikode", emoji: "🌊" },
-  { id: "feroke", label: "Feroke", state: "Kerala", region: "Kozhikode", emoji: "🌊" },
-  // Kerala districts
-  { id: "thrissur", label: "Thrissur", state: "Kerala", region: "Central Kerala", emoji: "🏛️" },
-  { id: "ernakulam", label: "Ernakulam / Kochi", state: "Kerala", region: "Central Kerala", emoji: "🏙️" },
-  { id: "malappuram", label: "Malappuram", state: "Kerala", region: "North Kerala", emoji: "🕌" },
-  { id: "palakkad", label: "Palakkad", state: "Kerala", region: "Kerala", emoji: "🌾" },
-  { id: "kannur", label: "Kannur", state: "Kerala", region: "North Kerala", emoji: "🌴" },
-  { id: "kasaragod", label: "Kasaragod", state: "Kerala", region: "North Kerala", emoji: "🌴" },
-  { id: "manjeri", label: "Manjeri", state: "Kerala", region: "Malappuram", emoji: "🕌" },
-  { id: "tirur", label: "Tirur", state: "Kerala", region: "Malappuram", emoji: "🕌" },
-  { id: "perinthalmanna", label: "Perinthalmanna", state: "Kerala", region: "Malappuram", emoji: "🕌" },
-  { id: "kollam", label: "Kollam", state: "Kerala", region: "South Kerala", emoji: "🌴" },
-  { id: "thiruvananthapuram", label: "Thiruvananthapuram", state: "Kerala", region: "South Kerala", emoji: "🏛️" },
-  { id: "alappuzha", label: "Alappuzha / Alleppey", state: "Kerala", region: "Central Kerala", emoji: "⛵" },
-  { id: "kottayam", label: "Kottayam", state: "Kerala", region: "Central Kerala", emoji: "🌿" },
-  { id: "idukki", label: "Idukki", state: "Kerala", region: "Central Kerala", emoji: "☕" },
-  // Karnataka
-  { id: "bangalore", label: "Bangalore", state: "Karnataka", region: "Karnataka", emoji: "🏙️" },
-  { id: "mysore", label: "Mysore", state: "Karnataka", region: "Karnataka", emoji: "🏯" },
-  // Tamil Nadu
-  { id: "coimbatore", label: "Coimbatore", state: "Tamil Nadu", region: "Tamil Nadu", emoji: "🏭" },
-  { id: "ooty", label: "Ooty", state: "Tamil Nadu", region: "Nilgiris", emoji: "🌲" },
+const EVENT_OPTIONS = [
+  "Wedding", "Birthday", "Engagement", "Anniversary",
+  "Baby Shower", "Honeymoon", "Corporate", "Other",
 ];
-
-const IP_TO_LOCATION: Record<string, string> = {
-  "Kerala": "kozhikode",
-  "Karnataka": "bangalore",
-  "Tamil Nadu": "coimbatore",
-};
 
 const STORAGE_KEY = "smm_user_location";
 
+type Step = 0 | 1 | 2;
+
 export function LocationPopup() {
   const [visible, setVisible] = useState(false);
-  const [q, setQ] = useState("");
-  const [selected, setSelected] = useState<string | null>(null);
-  const [suggested, setSuggested] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [step, setStep] = useState<Step>(0);
+  const [location, setLocation] = useState("");
+  const [eventType, setEventType] = useState("");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     const saved = (() => { try { return localStorage.getItem(STORAGE_KEY); } catch { return null; } })();
     if (saved) return;
-
-    const timer = setTimeout(() => {
-      setVisible(true);
-      // Detect state from IP via ipapi (free, no key needed)
-      fetch("https://ipapi.co/json/")
-        .then((r) => r.json())
-        .then((d: { region?: string; city?: string }) => {
-          const city = (d.city || "").toLowerCase();
-          const region = d.region || "";
-          // Try city match first
-          const cityMatch = LOCATIONS.find((l) =>
-            l.label.toLowerCase().includes(city) || city.includes(l.label.toLowerCase())
-          );
-          if (cityMatch) { setSuggested(cityMatch.id); return; }
-          // Fall back to state
-          const stateId = IP_TO_LOCATION[region];
-          if (stateId) setSuggested(stateId);
-        })
-        .catch(() => {});
-    }, 1800);
-
-    return () => clearTimeout(timer);
+    const t = setTimeout(() => setVisible(true), 1800);
+    return () => clearTimeout(t);
   }, []);
 
-  useEffect(() => {
-    if (visible) {
-      setTimeout(() => inputRef.current?.focus(), 400);
-    }
-  }, [visible]);
-
-  const filtered = LOCATIONS.filter(
-    (l) =>
-      l.label.toLowerCase().includes(q.toLowerCase()) ||
-      l.region.toLowerCase().includes(q.toLowerCase()) ||
-      l.state.toLowerCase().includes(q.toLowerCase())
-  );
-
-  const suggestedLoc = suggested ? LOCATIONS.find((l) => l.id === suggested) : null;
-
-  const confirm = (id: string) => {
-    const loc = LOCATIONS.find((l) => l.id === id);
-    if (!loc) return;
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ id: loc.id, label: loc.label })); } catch {}
-    setVisible(false);
-    // Dispatch a custom event so other components can react
-    window.dispatchEvent(new CustomEvent("smm_location_set", { detail: loc }));
+  const saveLocation = (loc: string) => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ id: loc, label: loc })); } catch {}
+    window.dispatchEvent(new CustomEvent("smm_location_set", { detail: { id: loc, label: loc } }));
   };
 
   const dismiss = () => {
@@ -108,21 +41,51 @@ export function LocationPopup() {
     setVisible(false);
   };
 
+  const pickLocation = (loc: string) => {
+    setLocation(loc);
+    saveLocation(loc);
+    setStep(1);
+  };
+
+  const finishWithLead = async () => {
+    if (!phone) { setVisible(false); return; }
+    setSubmitting(true);
+    try {
+      await fetch("/api/photographers/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name || "Quick Enquiry",
+          phone,
+          email: "",
+          eventType: eventType || "General",
+          location,
+          hoursRequired: 4,
+          message: `Landing page quick enquiry. Event: ${eventType || "not specified"}.`,
+        }),
+      });
+      toast.success("We received your enquiry! We will get back to you within 10 minutes (8 AM – 10 PM IST).", { duration: 7000 });
+    } catch { /* non-fatal */ }
+    setVisible(false);
+    setSubmitting(false);
+  };
+
+  const TOTAL = 3;
+  const progress = ((step + 1) / TOTAL) * 100;
+
   return (
     <AnimatePresence>
       {visible && (
         <>
-          {/* Backdrop */}
           <motion.div
             key="backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[80] bg-black/40 backdrop-blur-xs"
+            className="fixed inset-0 z-[80] bg-black/40 backdrop-blur-sm"
             onClick={dismiss}
           />
 
-          {/* Sheet */}
           <motion.div
             key="sheet"
             initial={{ y: "100%", opacity: 0 }}
@@ -131,107 +94,155 @@ export function LocationPopup() {
             transition={{ type: "spring", damping: 28, stiffness: 300 }}
             className="fixed bottom-0 inset-x-0 z-[90] bg-background rounded-t-3xl shadow-2xl border-t border-border max-h-[88vh] flex flex-col"
           >
-            {/* Handle bar */}
+            {/* Handle */}
             <div className="flex justify-center pt-3 pb-1 shrink-0">
               <div className="w-10 h-1 rounded-full bg-muted-foreground/25" />
             </div>
 
             {/* Header */}
-            <div className="px-5 pb-3 pt-1 flex items-start justify-between gap-3 shrink-0 border-b border-border">
-              <div className="flex items-center gap-2.5">
-                <div className="h-9 w-9 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                  <MapPin className="h-5 w-5" />
+            <div className="px-5 pb-3 pt-1 flex items-center gap-3 shrink-0 border-b border-border">
+              <div className="flex-1">
+                <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                  <motion.div
+                    className="h-full rounded-full bg-primary"
+                    animate={{ width: `${progress}%` }}
+                    transition={{ duration: 0.3 }}
+                  />
                 </div>
-                <div>
-                  <p className="text-sm font-extrabold text-foreground leading-tight">Where are you celebrating?</p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">We show you the nearest creatives & services</p>
-                </div>
+                <p className="mt-1 text-[11px] text-muted-foreground font-semibold">Step {step + 1} of {TOTAL}</p>
               </div>
               <button
                 onClick={dismiss}
-                className="shrink-0 mt-0.5 h-8 w-8 rounded-full flex items-center justify-center bg-muted text-muted-foreground hover:bg-muted/80"
+                className="shrink-0 h-8 w-8 rounded-full flex items-center justify-center bg-muted text-muted-foreground"
                 aria-label="Close"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* IP-detected suggestion */}
-            {suggestedLoc && (
-              <div className="px-5 pt-3 pb-0 shrink-0">
-                <button
-                  onClick={() => confirm(suggestedLoc.id)}
-                  className="w-full flex items-center justify-between gap-3 rounded-2xl border border-primary/40 bg-primary/5 px-4 py-3 text-left transition hover:bg-primary/10 group"
-                >
-                  <div className="flex items-center gap-3">
-                    <Sparkles className="h-4 w-4 text-primary shrink-0" />
-                    <div>
-                      <p className="text-xs font-bold text-foreground">Detected: {suggestedLoc.emoji} {suggestedLoc.label}</p>
-                      <p className="text-[10px] text-muted-foreground">{suggestedLoc.state} · Based on your location</p>
+            {/* Step content */}
+            <div className="overflow-y-auto flex-1 px-5 py-4">
+              <AnimatePresence mode="wait">
+
+                {/* Step 0 — Location */}
+                {step === 0 && (
+                  <motion.div
+                    key="step0"
+                    initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <div className="flex items-center gap-2 mb-4">
+                      <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                        <MapPin className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-extrabold text-foreground">Where are you celebrating?</p>
+                        <p className="text-[11px] text-muted-foreground">We show the nearest creatives and services</p>
+                      </div>
                     </div>
-                  </div>
-                  <CheckCircle2 className="h-5 w-5 text-primary opacity-0 group-hover:opacity-100 transition" />
-                </button>
-              </div>
-            )}
-
-            {/* Search */}
-            <div className="px-5 pt-3 pb-2 shrink-0">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <input
-                  ref={inputRef}
-                  type="text"
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  placeholder="Search city, district or region..."
-                  className="w-full rounded-xl border border-border bg-muted/40 pl-9 pr-4 py-2.5 text-sm font-medium outline-none focus:border-primary/60 focus:bg-background transition placeholder:text-muted-foreground/60"
-                />
-              </div>
-            </div>
-
-            {/* Location grid — scrollable */}
-            <div className="overflow-y-auto px-5 pb-6 pt-1 flex-1">
-              {/* Group by state */}
-              {(["Kerala", "Karnataka", "Tamil Nadu"] as const).map((state) => {
-                const stateItems = filtered.filter((l) => l.state === state);
-                if (stateItems.length === 0) return null;
-                return (
-                  <div key={state} className="mb-4">
-                    <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground mb-2">{state}</p>
                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                      {stateItems.map((loc) => (
+                      {DISTRICTS.map((d) => (
                         <button
-                          key={loc.id}
-                          onClick={() => { setSelected(loc.id); confirm(loc.id); }}
-                          className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition ${
-                            selected === loc.id
-                              ? "border-primary bg-primary/10 text-primary"
-                              : "border-border bg-card text-foreground hover:border-primary/40 hover:bg-primary/5"
-                          }`}
+                          key={d}
+                          onClick={() => pickLocation(d)}
+                          className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2.5 text-left text-xs font-semibold hover:border-primary/50 hover:bg-primary/5 transition"
                         >
-                          <span className="text-base leading-none">{loc.emoji}</span>
-                          <div className="min-w-0">
-                            <p className="truncate font-bold">{loc.label}</p>
-                            <p className="text-[10px] text-muted-foreground truncate">{loc.region}</p>
-                          </div>
+                          <MapPin className="h-3 w-3 shrink-0 text-primary" />
+                          <span className="truncate">{d}</span>
                         </button>
                       ))}
                     </div>
-                  </div>
-                );
-              })}
-              {filtered.length === 0 && (
-                <div className="py-10 text-center text-sm text-muted-foreground">
-                  No matching location found — <button onClick={dismiss} className="text-primary font-semibold hover:underline">continue anyway</button>
-                </div>
-              )}
+                  </motion.div>
+                )}
+
+                {/* Step 1 — Celebration type */}
+                {step === 1 && (
+                  <motion.div
+                    key="step1"
+                    initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.2 }}
+                    className="space-y-4"
+                  >
+                    <div>
+                      <p className="text-base font-extrabold">What are you celebrating?</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">in <strong>{location}</strong> — select one</p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {EVENT_OPTIONS.map((opt) => (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => { setEventType(opt); setStep(2); }}
+                          className={`rounded-xl border px-3 py-3 text-left text-sm font-semibold transition ${
+                            eventType === opt
+                              ? "border-primary bg-primary/10 text-primary"
+                              : "border-border hover:border-primary/40"
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      onClick={() => setStep(2)}
+                      className="w-full text-center text-xs font-semibold text-muted-foreground hover:text-foreground transition py-1"
+                    >
+                      Skip — just show me partners
+                    </button>
+                  </motion.div>
+                )}
+
+                {/* Step 2 — Contact (optional) */}
+                {step === 2 && (
+                  <motion.div
+                    key="step2"
+                    initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.2 }}
+                    className="space-y-4"
+                  >
+                    <div>
+                      <p className="text-base font-extrabold">Want us to reach out?</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        {eventType ? `${eventType} in ${location}` : `in ${location}`} — leave your number and we will call you back
+                      </p>
+                    </div>
+                    <input
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm"
+                      placeholder="Your name (optional)"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                    />
+                    <input
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm"
+                      placeholder="Phone number"
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      disabled={submitting || !phone}
+                      onClick={finishWithLead}
+                      className="w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white hover:bg-primary/90 transition disabled:opacity-50 flex items-center justify-center gap-2"
+                    >
+                      {submitting ? "Saving…" : "Yes, get in touch"} <ChevronRight className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => setVisible(false)}
+                      className="w-full text-center text-xs font-semibold text-muted-foreground hover:text-foreground transition py-1"
+                    >
+                      No thanks — take me to partners
+                    </button>
+                  </motion.div>
+                )}
+
+              </AnimatePresence>
             </div>
 
-            {/* Footer note */}
+            {/* Footer */}
             <div className="px-5 py-3 border-t border-border bg-muted/20 shrink-0 flex items-center justify-between gap-3">
               <p className="text-[11px] text-muted-foreground">
-                🇮🇳 <strong className="text-foreground">ShapeMyMoment</strong> — Made with love in Kerala
+                <strong className="text-foreground">ShapeMyMoment</strong> — Made in Love India
               </p>
               <button onClick={dismiss} className="text-[11px] font-semibold text-muted-foreground hover:text-foreground">
                 Skip for now
