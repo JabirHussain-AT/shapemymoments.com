@@ -8,3 +8,4 @@ export { Subscription } from "./Subscription";
 export { Notification } from "./Notification";
 export { ContactMessage } from "./ContactMessage";
 export { SiteSettings } from "./SiteSettings";
+export { Lead } from "./Lead";
