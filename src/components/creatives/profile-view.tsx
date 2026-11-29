@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input, Textarea, Label } from "@/components/ui/input";
 import { formatCurrency } from "@/lib/utils";
+import { DISTRICTS } from "@/lib/locations";
 import { EVENT_TYPES } from "@/types";
 import type { DemoCreative, DemoReview } from "@/lib/data";
 
@@ -885,7 +886,10 @@ export function CreativeProfileView({
               </div>
               <div>
                 <Label className="text-xs font-bold">Location</Label>
-                <Input className="mt-1 text-xs" value={enquiry.location} onChange={e => setEnquiry(p => ({ ...p, location: e.target.value }))} placeholder="City or venue" />
+                <select className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-xs" value={enquiry.location} onChange={e => setEnquiry(p => ({ ...p, location: e.target.value }))}>
+                  <option value="">Select district…</option>
+                  {DISTRICTS.map(d => <option key={d} value={d}>{d}</option>)}
+                </select>
               </div>
               <div>
                 <Label className="text-xs font-bold">Message</Label>

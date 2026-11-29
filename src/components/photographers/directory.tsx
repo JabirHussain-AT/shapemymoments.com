@@ -7,11 +7,11 @@ import { Search, BadgeCheck, MapPin, Star, ArrowUpRight } from "lucide-react";
 import { Input, Select, Label } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { EmptyState } from "@/components/ui/section";
 import { HoverLift } from "@/components/animations/motion";
 import { formatCurrency } from "@/lib/utils";
 import { getDemoPhotographers, type DemoPhotographer } from "@/lib/data";
 import { EVENT_TYPES } from "@/types";
+import { DISTRICTS } from "@/lib/locations";
 
 const CATEGORY_TABS = [
   { id: "all", label: "✨ All" },
@@ -35,9 +35,9 @@ function getCategoryBadge(category: string) {
   return <Badge className="bg-blue-600 text-white font-bold text-[10px] px-2 py-0.5">📷 Photographer</Badge>;
 }
 
-export function PhotographerDirectory({ initial }: { initial: DemoPhotographer[] }) {
+export function PhotographerDirectory({ initial, initialCategory = "all" }: { initial: DemoPhotographer[]; initialCategory?: string }) {
   const [liveList, setLiveList] = useState<DemoPhotographer[]>(initial);
-  const [category, setCategory] = useState("all");
+  const [category, setCategory] = useState(initialCategory);
   const [q, setQ] = useState("");
   const [location, setLocation] = useState("");
   const [eventType, setEventType] = useState("");
@@ -142,12 +142,10 @@ export function PhotographerDirectory({ initial }: { initial: DemoPhotographer[]
 
             <div>
               <Label className="text-xs font-bold">Location</Label>
-              <Input
-                placeholder="City or district…"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                className="mt-1 text-xs"
-              />
+              <Select value={location} onChange={(e) => setLocation(e.target.value)} className="mt-1 text-xs">
+                <option value="">All locations</option>
+                {DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}
+              </Select>
             </div>
 
             <div>

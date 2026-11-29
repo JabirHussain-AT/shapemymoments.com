@@ -5,79 +5,146 @@ import Image from "next/image";
 import {
   ArrowRight,
   CheckCircle2,
-  ClipboardList,
-  HeartHandshake,
   Lightbulb,
+  ClipboardList,
+  Users,
   PartyPopper,
   ShieldCheck,
-  Sparkles,
-  Users,
-  Wallet,
+  HandCoins,
+  MessageSquareWarning,
+  Heart,
+  MapPin,
+  Plane,
 } from "lucide-react";
-import { FadeIn, HoverLift, SoftBlobs, SparkleField, StaggerContainer, StaggerItem } from "@/components/animations/motion";
-import { SectionHeading } from "@/components/ui/section";
+import { FadeIn, HoverLift, StaggerContainer, StaggerItem } from "@/components/animations/motion";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { formatCurrency } from "@/lib/utils";
-import type { DemoPackage, DemoPhotographer, DemoReview } from "@/lib/data";
+import type { DemoPackage, DemoReview } from "@/lib/data";
 
 const steps = [
   {
     icon: Lightbulb,
+    step: "01",
     title: "Tell Us Your Vision",
     text: "Share the occasion, date, budget and what you imagine.",
   },
   {
     icon: ClipboardList,
+    step: "02",
     title: "We Build Your Plan",
-    text: "We craft a customized package and clear quotation.",
+    text: "We craft a customized package, negotiate vendors and send you a clear quote.",
   },
   {
     icon: Users,
+    step: "03",
     title: "We Arrange Everything",
     text: "Vendors, décor, photography, catering — coordinated for you.",
   },
   {
     icon: PartyPopper,
+    step: "04",
     title: "You Enjoy the Moment",
     text: "Show up, celebrate, and leave the stress with us.",
   },
 ];
 
-const trust = [
-  { icon: HeartHandshake, title: "One team, everything handled" },
-  { icon: Wallet, title: "Customized to your budget" },
-  { icon: ShieldCheck, title: "Trusted professionals" },
-  { icon: ClipboardList, title: "Transparent planning" },
-  { icon: Sparkles, title: "Personalized experiences" },
-  { icon: CheckCircle2, title: "Less stress, more memories" },
+export function WhatWeDo() {
+  return (
+    <section className="section-padding bg-muted/40">
+      <div className="container-page">
+        <div className="mb-8 text-center">
+          <p className="text-xs font-bold uppercase tracking-widest text-primary mb-1">How it works</p>
+          <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">From idea to celebration</h2>
+        </div>
+
+        {/* Mobile: vertical stack. Tablet+: horizontal scroll */}
+        <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-none sm:grid sm:grid-cols-2 lg:grid-cols-4 lg:overflow-visible">
+          {steps.map((step, i) => (
+            <div
+              key={step.step}
+              className="snap-start shrink-0 w-[72vw] sm:w-auto relative flex flex-col rounded-2xl border border-border bg-card p-5 shadow-xs"
+            >
+              {/* Connector line */}
+              {i < steps.length - 1 && (
+                <div className="hidden lg:block absolute top-9 left-full w-4 h-px bg-border z-10" />
+              )}
+              <div className="flex items-center gap-3 mb-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary font-extrabold text-xs">
+                  {step.step}
+                </span>
+                <step.icon className="h-4 w-4 text-muted-foreground" />
+              </div>
+              <h3 className="text-sm font-extrabold text-foreground mb-1">{step.title}</h3>
+              <p className="text-xs text-muted-foreground leading-relaxed">{step.text}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-6 text-center">
+          <Link href="/plan-event">
+            <Button className="font-bold gap-2">
+              Start Planning <ArrowRight className="h-4 w-4" />
+            </Button>
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const trustPoints = [
+  {
+    icon: MessageSquareWarning,
+    title: "No more vendor conflicts",
+    text: "We handle all negotiations, follow-ups and coordination. You never deal with vendor disputes.",
+    color: "bg-rose-500/10 text-rose-600",
+  },
+  {
+    icon: HandCoins,
+    title: "You don't know the real price — we do",
+    text: "Most people overpay because they don't know market rates. We negotiate on your behalf and get you the fair price.",
+    color: "bg-amber-500/10 text-amber-600",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Guaranteed quality delivery",
+    text: "Every partner we work with is verified. If something goes wrong, we step in. That's our promise.",
+    color: "bg-emerald-500/10 text-emerald-600",
+  },
+  {
+    icon: Heart,
+    title: "Like a trusted family friend",
+    text: "We work like a brother who knows every vendor in town — honest advice, real connections, zero commissions from vendors.",
+    color: "bg-primary/10 text-primary",
+  },
 ];
 
-export function WhatWeDo() {
+export function WhyChooseUs() {
   return (
     <section className="section-padding">
       <div className="container-page">
-        <SectionHeading
-          eyebrow="What we do"
-          title="From Idea to Celebration"
-          description="You bring the idea. We bring it to life — planning, sourcing, arranging and managing every detail."
-        />
-        <StaggerContainer className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map((step, i) => (
-            <StaggerItem key={step.title}>
+        <div className="mb-8 text-center">
+          <p className="text-xs font-bold uppercase tracking-widest text-primary mb-1">Why ShapeMyMoment</p>
+          <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+            We solve the real problems
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground max-w-md mx-auto">
+            Planning an event is stressful — overpriced vendors, broken promises, last-minute chaos. We fix all of that.
+          </p>
+        </div>
+        <StaggerContainer className="grid gap-4 sm:grid-cols-2">
+          {trustPoints.map((pt) => (
+            <StaggerItem key={pt.title}>
               <HoverLift>
-              <div className="group h-full rounded-2xl border border-border bg-card p-6 premium-shadow transition hover:border-primary/25">
-                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-secondary text-primary transition group-hover:scale-110 group-hover:rotate-3">
-                  <step.icon className="h-5 w-5" />
+                <div className="h-full flex gap-4 rounded-2xl border border-border bg-card p-5 shadow-xs">
+                  <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${pt.color}`}>
+                    <pt.icon className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-extrabold text-foreground">{pt.title}</h3>
+                    <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{pt.text}</p>
+                  </div>
                 </div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Step {i + 1}
-                </p>
-                <h3 className="text-lg font-semibold">{step.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {step.text}
-                </p>
-              </div>
               </HoverLift>
             </StaggerItem>
           ))}
@@ -87,75 +154,67 @@ export function WhatWeDo() {
   );
 }
 
-export function EventTypesGrid({
-  types,
-}: {
-  types: { name: string; slug: string; description: string; image: string }[];
-}) {
+export function HoneymoonSection() {
   return (
-    <section className="section-padding bg-muted/50">
+    <section className="section-padding bg-gradient-to-b from-background to-muted/30">
       <div className="container-page">
-        <SectionHeading
-          eyebrow="Celebrate anything"
-          title="Events we bring to life"
-          description="From intimate proposals to grand weddings — ShapeMyMoment is your event partner."
-        />
-        <StaggerContainer className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {types.map((type) => (
-            <StaggerItem key={type.slug}>
-              <Link
-                href={`/plan-event?type=${encodeURIComponent(type.name)}`}
-                className="group relative block overflow-hidden rounded-2xl"
-              >
-                <div className="relative aspect-[4/5] overflow-hidden">
-                  <Image
-                    src={type.image}
-                    alt={type.name}
-                    fill
-                    className="object-cover transition duration-500 group-hover:scale-110"
-                    sizes="(max-width:768px) 50vw, 20vw"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-4">
-                    <h3 className="text-lg font-semibold text-white">{type.name}</h3>
-                    <p className="mt-1 line-clamp-2 text-xs text-white/75">
-                      {type.description}
-                    </p>
-                  </div>
-                  <span className="absolute right-3 top-3 flex h-8 w-8 translate-y-2 items-center justify-center rounded-full bg-white/90 text-primary opacity-0 transition group-hover:translate-y-0 group-hover:opacity-100">
-                    <ArrowRight className="h-4 w-4" />
-                  </span>
-                </div>
-              </Link>
-            </StaggerItem>
-          ))}
-        </StaggerContainer>
-      </div>
-    </section>
-  );
-}
-
-export function TrustSection() {
-  return (
-    <section className="section-padding">
-      <div className="container-page">
-        <SectionHeading
-          eyebrow="Why ShapeMyMoment"
-          title="Why people choose ShapeMyMoment"
-          description="We're not another vendor directory — we're the team that carries your celebration from idea to memory."
-        />
-        <StaggerContainer className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {trust.map((item) => (
-            <StaggerItem key={item.title}>
-              <div className="flex items-start gap-4 rounded-2xl border border-border bg-card p-5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-[#7a6414]">
-                  <item.icon className="h-5 w-5" />
-                </div>
-                <h3 className="pt-2 text-base font-semibold">{item.title}</h3>
+        <div className="rounded-3xl overflow-hidden border border-border bg-card shadow-xs">
+          <div className="grid lg:grid-cols-2">
+            {/* Text */}
+            <div className="p-7 sm:p-10 flex flex-col justify-center">
+              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 text-emerald-700 px-3 py-1 text-[11px] font-bold uppercase tracking-wider mb-4 w-fit">
+                <MapPin className="h-3.5 w-3.5" /> New · Launched in Wayanad
               </div>
-            </StaggerItem>
-          ))}
-        </StaggerContainer>
+              <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl text-balance">
+                Honeymoon & Couple Trips
+                <span className="block text-primary mt-1">crafted just for you</span>
+              </h2>
+              <p className="mt-4 text-sm text-muted-foreground leading-relaxed max-w-md">
+                From the moment you leave home to the moment you return — we plan every detail of your honeymoon or couple escape. Stays, experiences, surprises, photography. All in Wayanad&apos;s most beautiful spots and beyond.
+              </p>
+              <ul className="mt-5 space-y-2">
+                {[
+                  "Personalized itinerary from your home city",
+                  "Curated stays — resorts, tree houses, plantation stays",
+                  "Surprise moments & romantic setups",
+                  "On-ground support throughout the trip",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2 text-xs text-foreground font-medium">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500 mt-0.5" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-7 flex flex-col sm:flex-row gap-3">
+                <Link href="/plan-event?type=Honeymoon">
+                  <Button className="gap-2 font-bold w-full sm:w-auto">
+                    <Plane className="h-4 w-4" /> Plan My Honeymoon
+                  </Button>
+                </Link>
+                <Link href="/plan-event?type=Couple+Trip">
+                  <Button variant="outline" className="gap-2 font-bold w-full sm:w-auto">
+                    Custom Couple Trip
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            {/* Image collage */}
+            <div className="relative min-h-[260px] lg:min-h-0 bg-muted overflow-hidden">
+              <Image
+                src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80"
+                alt="Couple honeymoon Wayanad"
+                fill
+                className="object-cover"
+                sizes="(max-width:1024px) 100vw, 50vw"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
+              <div className="absolute bottom-4 left-4 rounded-xl bg-black/60 backdrop-blur-md px-3 py-2 text-white text-xs font-bold">
+                🌿 Wayanad · Kerala · South India
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -167,18 +226,24 @@ export function FeaturedPackages({ packages }: { packages: DemoPackage[] }) {
   return (
     <section className="section-padding bg-muted/40">
       <div className="container-page">
-        <SectionHeading
-          eyebrow="Packages"
-          title="Start with a package. Make it yours."
-          description="Configurable starting points — then customized to your date, location and vision."
-        />
-        {false ? null : (
-          <div className="grid gap-6 lg:grid-cols-3">
-            {packages.slice(0, 3).map((pkg, i) => (
-              <FadeIn key={pkg.id} delay={i * 0.08}>
-                <HoverLift>
-                <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card premium-shadow">
-                  <div className="relative aspect-[16/10]">
+        <div className="mb-8 flex items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest text-primary mb-1">Packages</p>
+            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Start with a package</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Customized to your budget and vision.</p>
+          </div>
+          <Link href="/packages" className="shrink-0">
+            <Button variant="ghost" size="sm" className="text-xs font-bold gap-1">
+              View all <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+          </Link>
+        </div>
+        <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-none sm:grid sm:grid-cols-2 lg:grid-cols-3 lg:overflow-visible">
+          {packages.slice(0, 3).map((pkg, i) => (
+            <FadeIn key={pkg.id} delay={i * 0.08}>
+              <HoverLift>
+                <article className="snap-start shrink-0 w-[80vw] sm:w-auto flex flex-col h-full overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
+                  <div className="relative aspect-[16/9]">
                     <Image
                       src={pkg.images[0]}
                       alt={pkg.name}
@@ -187,126 +252,30 @@ export function FeaturedPackages({ packages }: { packages: DemoPackage[] }) {
                       sizes="(max-width:1024px) 100vw, 33vw"
                     />
                   </div>
-                  <div className="flex flex-1 flex-col p-6">
-                    <div className="flex items-center justify-between gap-2">
-                      <Badge variant={i === 2 ? "gold" : "default"}>{pkg.name}</Badge>
-                      <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-700">
-                        🎁 Offer Package
-                      </span>
-                    </div>
-
-                    <div className="mt-3">
-                      <p className="text-xs text-muted-foreground">
-                        Predefined Price:{" "}
-                        <span className="line-through font-semibold text-muted-foreground/70">
-                          {formatCurrency(pkg.startingPrice)}
-                        </span>{" "}
-                        <span className="rounded-xs bg-red-100 px-1 py-0.5 text-[10px] font-bold text-red-600">
-                          Disabled
-                        </span>
-                      </p>
-                      <p className="mt-1 text-lg font-extrabold text-emerald-600">
-                        Custom Offer Package (Your Budget)
-                      </p>
-                    </div>
-
-                    <p className="mt-2 text-sm text-muted-foreground line-clamp-3">
-                      {pkg.description}
-                    </p>
-                    <ul className="mt-4 space-y-2 text-sm">
-                      {pkg.highlights.slice(0, 4).map((h) => (
-                        <li key={h} className="flex items-start gap-2">
-                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                          {h}
+                  <div className="flex flex-1 flex-col p-5">
+                    <h3 className="font-extrabold text-sm">{pkg.name}</h3>
+                    <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{pkg.description}</p>
+                    <ul className="mt-3 space-y-1.5">
+                      {pkg.highlights.slice(0, 3).map((h) => (
+                        <li key={h} className="flex items-start gap-1.5 text-xs text-foreground">
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-primary mt-0.5" /> {h}
                         </li>
                       ))}
                     </ul>
-                    <div className="mt-auto pt-6">
+                    <div className="mt-auto pt-4">
+                      <p className="text-xs text-muted-foreground mb-2">
+                        Starting from <span className="line-through">{formatCurrency(pkg.startingPrice)}</span>{" "}
+                        <span className="text-emerald-600 font-bold">— Your Budget</span>
+                      </p>
                       <Link href={`/plan-event?package=${pkg.slug}`}>
-                        <Button className="w-full" variant={i === 2 ? "primary" : "outline"}>
-                          {i === 2 ? "Build My Package" : "Customize Package"}
-                        </Button>
+                        <Button size="sm" className="w-full font-bold text-xs">Customize Package</Button>
                       </Link>
                     </div>
                   </div>
                 </article>
-                </HoverLift>
-              </FadeIn>
-            ))}
-          </div>
-        )}
-        <div className="mt-8 text-center">
-          <Link href="/packages">
-            <Button variant="ghost">
-              View all packages <ArrowRight className="h-4 w-4" />
-            </Button>
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function FeaturedPhotographers({
-  photographers,
-}: {
-  photographers: DemoPhotographer[];
-}) {
-  return (
-    <section className="section-padding">
-      <div className="container-page">
-        <SectionHeading
-          eyebrow="Photographers"
-          title="Meet photographers who capture the joy"
-          description="Browse verified professionals — or include photography in your full event plan."
-        />
-        {photographers.length === 0 ? null : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {photographers.map((p, i) => (
-              <FadeIn key={p.id} delay={i * 0.06}>
-                <Link
-                  href={`/photographers/${p.slug}`}
-                  className="group block overflow-hidden rounded-2xl border border-border bg-card premium-shadow transition hover:-translate-y-1"
-                >
-                  <div className="relative aspect-[4/5]">
-                    <Image
-                      src={p.profilePhoto}
-                      alt={p.name}
-                      fill
-                      className="object-cover transition duration-500 group-hover:scale-105"
-                      sizes="(max-width:768px) 50vw, 25vw"
-                    />
-                    {p.featured && (
-                      <Badge className="absolute left-3 top-3" variant="gold">
-                        Featured
-                      </Badge>
-                    )}
-                  </div>
-                  <div className="p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-semibold">{p.name}</h3>
-                      {Number(p.reviewCount) > 0 && (
-                        <span className="text-sm font-medium text-primary">
-                          ★ {p.rating.toFixed(1)}
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-1 text-sm text-muted-foreground">{p.location}</p>
-                    <p className="mt-2 text-sm font-medium">
-                      From {formatCurrency(p.startingPrice)}
-                    </p>
-                  </div>
-                </Link>
-              </FadeIn>
-            ))}
-          </div>
-        )}
-        <div className="mt-8 text-center">
-          <Link href="/photographers">
-            <Button variant="outline">
-              Explore Photographers <ArrowRight className="h-4 w-4" />
-            </Button>
-          </Link>
+              </HoverLift>
+            </FadeIn>
+          ))}
         </div>
       </div>
     </section>
@@ -317,49 +286,41 @@ export function ReviewsSection({ reviews }: { reviews: DemoReview[] }) {
   if (reviews.length === 0) return null;
 
   return (
-    <section className="section-padding bg-muted/40">
+    <section className="section-padding">
       <div className="container-page">
-        <SectionHeading
-          eyebrow="Reviews"
-          title="Moments people loved"
-          description="Real celebrations planned and managed by ShapeMyMoment."
-        />
-        {false ? null : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {reviews.slice(0, 6).map((review, i) => (
-              <FadeIn key={review.id} delay={i * 0.05}>
-                <article className="h-full rounded-2xl border border-border bg-card p-6">
-                  <div className="flex items-center gap-3">
-                    {"avatar" in review && review.avatar ? (
-                      <Image
-                        src={review.avatar}
-                        alt={review.name}
-                        width={40}
-                        height={40}
-                        className="rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-sm font-bold text-primary">
-                        {review.name[0]}
-                      </div>
-                    )}
-                    <div>
-                      <p className="font-semibold">{review.name}</p>
-                      <p className="text-xs text-muted-foreground">{review.eventType}</p>
+        <div className="mb-8 text-center">
+          <p className="text-xs font-bold uppercase tracking-widest text-primary mb-1">Reviews</p>
+          <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Moments people loved</h2>
+        </div>
+        <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-none sm:grid sm:grid-cols-2 lg:grid-cols-3 lg:overflow-visible">
+          {reviews.slice(0, 6).map((review, i) => (
+            <FadeIn key={review.id} delay={i * 0.05}>
+              <article className="snap-start shrink-0 w-[80vw] sm:w-auto h-full rounded-2xl border border-border bg-card p-5">
+                <div className="flex items-center gap-3">
+                  {"avatar" in review && review.avatar ? (
+                    <Image
+                      src={review.avatar}
+                      alt={review.name}
+                      width={36}
+                      height={36}
+                      className="rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-sm font-bold text-primary">
+                      {review.name[0]}
                     </div>
+                  )}
+                  <div>
+                    <p className="text-sm font-bold">{review.name}</p>
+                    <p className="text-[10px] text-muted-foreground">{review.eventType}</p>
                   </div>
-                  <p className="mt-3 text-sm text-primary">
-                    {"★".repeat(review.rating)}
-                    {"☆".repeat(5 - review.rating)}
-                  </p>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                    “{review.review}”
-                  </p>
-                </article>
-              </FadeIn>
-            ))}
-          </div>
-        )}
+                </div>
+                <p className="mt-2 text-xs text-amber-500">{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</p>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">&ldquo;{review.review}&rdquo;</p>
+              </article>
+            </FadeIn>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -370,23 +331,18 @@ export function FinalCta() {
     <section className="section-padding">
       <div className="container-page">
         <FadeIn>
-          <div className="relative overflow-hidden rounded-[1.75rem] bg-primary px-6 py-14 text-center text-primary-foreground sm:px-12">
-            <SoftBlobs />
-            <SparkleField />
-            <div className="pointer-events-none absolute -left-10 top-0 h-40 w-40 rounded-full bg-pink/30 blur-3xl" />
-            <div className="pointer-events-none absolute -right-10 bottom-0 h-40 w-40 rounded-full bg-gold/25 blur-3xl" />
-            <h2 className="relative text-3xl font-bold tracking-tight sm:text-4xl text-balance">
-              Your next celebration shouldn&apos;t feel like another project.
+          <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-14 text-center text-primary-foreground sm:px-12">
+            <div className="pointer-events-none absolute -left-10 top-0 h-40 w-40 rounded-full bg-white/10 blur-3xl" />
+            <div className="pointer-events-none absolute -right-10 bottom-0 h-40 w-40 rounded-full bg-white/10 blur-3xl" />
+            <h2 className="relative text-2xl font-extrabold tracking-tight sm:text-3xl text-balance">
+              Your celebration shouldn&apos;t feel like another project.
             </h2>
-            <p className="relative mx-auto mt-4 max-w-xl text-white/80">
+            <p className="relative mx-auto mt-3 max-w-md text-sm text-white/80">
               Tell us what you&apos;re planning. We&apos;ll take it from there.
             </p>
-            <div className="relative mt-8">
+            <div className="relative mt-6">
               <Link href="/plan-event">
-                <Button
-                  size="lg"
-                  className="btn-shimmer bg-white text-primary hover:bg-white/90"
-                >
+                <Button size="lg" className="bg-white text-primary hover:bg-white/90 font-bold gap-2">
                   Plan My Event <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>

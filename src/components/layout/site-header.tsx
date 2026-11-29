@@ -6,18 +6,13 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { ConfettiBurst } from "@/components/animations/motion";
 
 const navLinks = [
   { href: "/", label: "Home" },
   { href: "/plan-event", label: "Plan Event" },
-  { href: "/#creatives-section", label: "Creatives" },
-  { href: "/packages", label: "Packages" },
-  { href: "/calendar", label: "Calendar" },
-  { href: "/store", label: "Store" },
+  { href: "/photographers", label: "Explore" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
@@ -26,7 +21,6 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [confetti, setConfetti] = useState(false);
   const reduce = useReducedMotion();
 
   const isDashboard =
@@ -48,15 +42,8 @@ export function SiteHeader() {
 
   if (isDashboard) return null;
 
-  const celebrate = () => {
-    if (reduce) return;
-    setConfetti(true);
-    setTimeout(() => setConfetti(false), 900);
-  };
-
   return (
     <>
-      <ConfettiBurst trigger={confetti} />
       <header
         className={cn(
           "sticky top-0 z-50 transition-all duration-300",
@@ -93,11 +80,6 @@ export function SiteHeader() {
 
           <div className="hidden items-center gap-2 md:flex">
             <ThemeToggle />
-            <Link href="/plan-event" onClick={celebrate}>
-              <Button size="sm" className="h-9 px-3 text-xs font-semibold shadow-xs">
-                Plan Event
-              </Button>
-            </Link>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 xl:hidden shrink-0">
@@ -139,11 +121,6 @@ export function SiteHeader() {
                     </Link>
                   </motion.div>
                 ))}
-                <div className="mt-3 grid gap-2">
-                  <Link href="/plan-event" onClick={celebrate}>
-                    <Button className="w-full">Plan My Event</Button>
-                  </Link>
-                </div>
               </nav>
             </motion.div>
           )}

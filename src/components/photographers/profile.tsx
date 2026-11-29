@@ -11,15 +11,19 @@ import {
   CalendarDays,
   ShieldCheck,
   CheckCircle2,
-  MessageCircle,
   X,
   Share2,
+  ChevronDown,
+  ChevronUp,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input, Textarea, Select, Label, FieldError } from "@/components/ui/input";
 import { formatCurrency } from "@/lib/utils";
+import { DISTRICTS } from "@/lib/locations";
 import { EVENT_TYPES } from "@/types";
 import type { DemoPhotographer, DemoReview } from "@/lib/data";
 
@@ -101,6 +105,8 @@ export function PhotographerProfile({
   const [showForm, setShowForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [calOpen, setCalOpen] = useState(false);
+  const [slideIdx, setSlideIdx] = useState(0);
 
   // Review Form State
   const [showReviewForm, setShowReviewForm] = useState(false);
@@ -206,7 +212,7 @@ export function PhotographerProfile({
     e.preventDefault();
     const errs: Record<string, string> = {};
     if (!form.eventDate) errs.eventDate = "Required";
-    if (form.location.length < 2) errs.location = "Required";
+    if (!form.location) errs.location = "Please select a location";
     if (form.message.length < 10) errs.message = "Please add more detail";
     if (form.name.length < 2) errs.name = "Required";
     if (form.phone.length < 10) errs.phone = "Valid phone required";
@@ -268,7 +274,7 @@ export function PhotographerProfile({
                   <div className="flex flex-wrap items-center gap-2">
                     <h1 className="text-2xl font-bold sm:text-3xl">{p.name}</h1>
                     <Badge className="bg-emerald-600 text-white font-bold gap-1 shadow-2xs">
-                      🤝 Partnered with ShapeMyMoment
+                      Partnered with ShapeMyMoment
                     </Badge>
                     <button
                       onClick={shareProfile}
@@ -284,19 +290,20 @@ export function PhotographerProfile({
                     </p>
                   )}
                   <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
-                    <span className="flex items-center gap-1 font-semibold text-primary">
-                      <Star className="h-4 w-4 fill-current text-amber-500" />{" "}
-                      {avgRating}{" "}
-                      {currentReviewCount > 0 ? `(${currentReviewCount})` : "(New Partner)"}
-                    </span>
+                    {currentReviewCount > 0 && (
+                      <span className="flex items-center gap-1 font-semibold text-amber-600">
+                        <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                        {avgRating} <span className="text-muted-foreground font-normal">({currentReviewCount})</span>
+                      </span>
+                    )}
                     {p.yearsOfExperience > 0 && (
                       <span className="flex items-center gap-1 text-muted-foreground">
-                        <Clock className="h-4 w-4" /> {p.yearsOfExperience}+ years
+                        <Clock className="h-4 w-4" /> {p.yearsOfExperience}+ yrs
                       </span>
                     )}
                     {p.hourlyRate ? (
                       <span className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-bold text-emerald-600">
-                        Hourly: {formatCurrency(p.hourlyRate)} / hr
+                        {formatCurrency(p.hourlyRate)} / hr
                       </span>
                     ) : null}
                   </div>
@@ -346,9 +353,23 @@ export function PhotographerProfile({
                 )}
               </section>
 
-              {/* Public Availability Calendar */}
+              {/* Public Availability Calendar — collapsed by default */}
               <section>
-                <PublicAvailabilityCalendar bookedDates={p.bookedDates} name={p.name} />
+                <button
+                  type="button"
+                  onClick={() => setCalOpen((v) => !v)}
+                  className="w-full flex items-center justify-between rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm font-bold hover:bg-muted/70 transition"
+                >
+                  <span className="flex items-center gap-2">
+                    <CalendarDays className="h-4 w-4 text-primary" /> Schedule Availability
+                  </span>
+                  {calOpen ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+                </button>
+                {calOpen && (
+                  <div className="mt-3">
+                    <PublicAvailabilityCalendar bookedDates={p.bookedDates} name={p.name} />
+                  </div>
+                )}
               </section>
 
               {/* Guarantees */}
@@ -372,52 +393,78 @@ export function PhotographerProfile({
                 </div>
               </section>
 
-              {p.portfolio && p.portfolio.filter((item: unknown) => {
-                const itemObj = item as { url?: string; image?: string };
-                return Boolean(typeof item === "string" ? item : itemObj?.url || itemObj?.image);
-              }).length > 0 && (
-                <section>
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                    <h2 className="flex items-center gap-2 text-base sm:text-lg font-bold">
-                      <Camera className="h-5 w-5 text-primary shrink-0" /> Portfolio Showcase
-                    </h2>
-                    <Button size="sm" variant="outline" className="w-full sm:w-auto text-xs font-bold gap-1.5" onClick={() => setShowForm(true)}>
-                      <CalendarDays className="h-3.5 w-3.5 shrink-0" /> Send Enquiry
-                    </Button>
-                  </div>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {p.portfolio
-                      .map((item: unknown, i: number) => {
-                        const itemObj = item as { url?: string; image?: string; caption?: string; title?: string };
-                        const imgUrl = typeof item === "string" ? item : (itemObj?.url || itemObj?.image || "");
-                        if (!imgUrl) return null;
-                        const caption = typeof item === "string" ? `Work ${i + 1}` : (itemObj?.caption || itemObj?.title || `${p.name} portfolio ${i + 1}`);
-                        return (
-                          <div
-                            key={i}
-                            className="group relative h-60 sm:h-64 w-full max-w-full overflow-hidden rounded-2xl border border-border bg-muted flex flex-col justify-end p-3"
+              {(() => {
+                const slides = (p.portfolio || [])
+                  .map((item: unknown) => {
+                    const obj = item as { url?: string; image?: string; caption?: string; title?: string };
+                    const url = typeof item === "string" ? item : (obj?.url || obj?.image || "");
+                    const caption = typeof item === "string" ? "" : (obj?.caption || obj?.title || "");
+                    return url ? { url, caption } : null;
+                  })
+                  .filter(Boolean)
+                  .slice(0, 10) as { url: string; caption: string }[];
+                if (slides.length === 0) return null;
+                const cur = slides[slideIdx] ?? slides[0];
+                return (
+                  <section>
+                    <div className="flex items-center justify-between gap-3 mb-3">
+                      <h2 className="flex items-center gap-2 text-base font-bold">
+                        <Camera className="h-4 w-4 text-primary shrink-0" /> Portfolio
+                        <span className="text-xs font-normal text-muted-foreground">{slideIdx + 1} / {slides.length}</span>
+                      </h2>
+                      <Button size="sm" variant="outline" className="text-xs font-bold" onClick={() => setShowForm(true)}>
+                        Send Enquiry
+                      </Button>
+                    </div>
+                    <div className="relative overflow-hidden rounded-2xl border border-border bg-muted">
+                      <div
+                        className="relative h-72 sm:h-96 w-full cursor-pointer"
+                        onClick={() => setSelectedImage(cur.url)}
+                      >
+                        <Image
+                          src={cur.url}
+                          alt={cur.caption || `${p.name} portfolio ${slideIdx + 1}`}
+                          fill
+                          className="object-cover"
+                          sizes="(max-width:768px) 100vw, 60vw"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                        {cur.caption && (
+                          <p className="absolute bottom-3 left-4 text-xs font-bold text-white drop-shadow">{cur.caption}</p>
+                        )}
+                      </div>
+                      {slides.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setSlideIdx((i) => (i - 1 + slides.length) % slides.length)}
+                            className="absolute left-2 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70 transition"
                           >
-                            <Image
-                              src={imgUrl}
-                              alt={caption}
-                              fill
-                              className="object-cover transition hover:scale-[1.02] cursor-pointer"
-                              onClick={() => setSelectedImage(imgUrl)}
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-                            <div className="relative z-10 space-y-2">
-                              <p className="text-xs font-bold text-white truncate">{caption}</p>
-                              <Button size="sm" onClick={() => setShowForm(true)} className="w-full h-8 text-[10px] sm:text-[11px] font-bold gap-1 bg-primary hover:bg-primary/90 text-primary-foreground px-2">
-                                <CalendarDays className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">Enquire for My Event</span>
-                              </Button>
-                            </div>
+                            <ChevronLeft className="h-5 w-5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSlideIdx((i) => (i + 1) % slides.length)}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70 transition"
+                          >
+                            <ChevronRight className="h-5 w-5" />
+                          </button>
+                          <div className="absolute bottom-3 right-4 flex gap-1.5">
+                            {slides.map((_, i) => (
+                              <button
+                                key={i}
+                                type="button"
+                                onClick={() => setSlideIdx(i)}
+                                className={`h-1.5 rounded-full transition-all ${i === slideIdx ? "w-5 bg-white" : "w-1.5 bg-white/50"}`}
+                              />
+                            ))}
                           </div>
-                        );
-                      })
-                      .filter(Boolean)}
-                  </div>
-                </section>
-              )}
+                        </>
+                      )}
+                    </div>
+                  </section>
+                );
+              })()}
 
               {/* Reviews Section */}
               <section className="space-y-4">
@@ -646,11 +693,11 @@ export function PhotographerProfile({
                   <FieldError>{errors.eventDate}</FieldError>
                 </div>
                 <div>
-                  <Label>Location</Label>
-                  <Input
-                    value={form.location}
-                    onChange={(e) => setForm({ ...form, location: e.target.value })}
-                  />
+                  <Label>Event Location</Label>
+                  <Select value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })}>
+                    <option value="">Select district…</option>
+                    {DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}
+                  </Select>
                   <FieldError>{errors.location}</FieldError>
                 </div>
                 <div>

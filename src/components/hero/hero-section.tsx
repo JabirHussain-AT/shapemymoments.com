@@ -4,9 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Camera, PartyPopper, Sparkles, Gift, Palette, MessageCircle } from "lucide-react";
+import { ArrowRight, Camera, PartyPopper, Sparkles, Gift, Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getWhatsAppUrl } from "@/lib/utils";
 import {
   CelebrationAmbient,
   ConfettiBurst,
@@ -31,10 +30,10 @@ const collage = [
 ];
 
 const CATEGORY_PILLS = [
-  { label: "Photographers", icon: Camera, href: "#creatives-section" },
-  { label: "Hampers", icon: Gift, href: "#creatives-section" },
-  { label: "Henna Designers", icon: Sparkles, href: "#creatives-section" },
-  { label: "Makeup Artists", icon: Palette, href: "#creatives-section" },
+  { label: "Photographers", icon: Camera, href: "/photographers?category=photographers" },
+  { label: "Hampers", icon: Gift, href: "/photographers?category=hampers" },
+  { label: "Henna Artists", icon: Sparkles, href: "/photographers?category=henna" },
+  { label: "Makeup Artists", icon: Palette, href: "/photographers?category=makeup" },
 ];
 
 export function HeroSection() {
@@ -90,14 +89,14 @@ export function HeroSection() {
             className="mt-6 flex flex-wrap gap-2.5 text-xs font-semibold"
           >
             {CATEGORY_PILLS.map((cat) => (
-              <a
+              <Link
                 key={cat.label}
                 href={cat.href}
-                className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-foreground shadow-2xs transition hover:border-primary hover:bg-primary/10 hover:text-primary"
+                className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-foreground shadow-2xs transition hover:border-primary hover:bg-primary/10 hover:text-primary text-xs font-semibold"
               >
                 <cat.icon className="h-4 w-4 text-primary shrink-0" />
                 <span>{cat.label}</span>
-              </a>
+              </Link>
             ))}
           </motion.div>
 
@@ -114,21 +113,12 @@ export function HeroSection() {
               </Button>
             </Link>
 
-            {/* Inquire on WhatsApp Action (Replaced Join button) */}
-            <a
-              href={getWhatsAppUrl("Hi ShapeMyMoment Team! I would like to inquire about event planning & creative partner services for my event.")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto"
-            >
-              <Button
-                size="lg"
-                className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold gap-2 shadow-md"
-              >
-                <MessageCircle className="h-5 w-5" />
-                Inquire on WhatsApp
+            <Link href="/photographers" className="w-full sm:w-auto">
+              <Button size="lg" variant="outline" className="w-full sm:w-auto font-bold gap-2">
+                Explore Partners
+                <ArrowRight className="h-4 w-4" />
               </Button>
-            </a>
+            </Link>
           </motion.div>
 
           <div className="mt-10 flex flex-wrap gap-6 text-sm text-muted-foreground">

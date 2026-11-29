@@ -1,15 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Check, ChevronLeft, ChevronRight, Loader2, Sparkles } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Loader2, Mic, MicOff, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea, Select, Label, FieldError } from "@/components/ui/input";
 import { ConfettiBurst } from "@/components/animations/motion";
 import { EVENT_SERVICES, CONTACT_METHODS } from "@/types";
 import { formatCurrency } from "@/lib/utils";
+import { DISTRICTS } from "@/lib/locations";
 
 const EVENT_OPTIONS = [
   "Birthday",
@@ -74,6 +75,10 @@ export function PlanEventWizard() {
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confetti, setConfetti] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [micLang, setMicLang] = useState("ml-IN");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const recognitionRef = useRef<any>(null);
   const [form, setForm] = useState<FormState>(() => ({
     ...initial,
     eventType: params.get("type") || "",
@@ -97,12 +102,47 @@ export function PlanEventWizard() {
     setErrors((prev) => ({ ...prev, services: "" }));
   };
 
+  const toggleMic = () => {
+    if (typeof window === "undefined") return;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) {
+      toast.error("Voice input is not supported in this browser. Try Chrome or Edge.");
+      return;
+    }
+    if (recording) {
+      recognitionRef.current?.stop();
+      setRecording(false);
+      return;
+    }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const sr: any = new SR();
+    sr.lang = micLang;
+    sr.interimResults = false;
+    sr.continuous = true;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    sr.onresult = (e: any) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const transcript = Array.from(e.results as any[])
+        .slice(e.resultIndex)
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        .map((r: any) => r[0].transcript)
+        .join(" ");
+      update("vision", (form.vision ? form.vision + " " : "") + transcript.trim());
+    };
+    sr.onerror = () => { setRecording(false); };
+    sr.onend = () => { setRecording(false); };
+    sr.start();
+    recognitionRef.current = sr;
+    setRecording(true);
+  };
+
   const validateStep = () => {
     const e: Record<string, string> = {};
     if (step === 0 && !form.eventType) e.eventType = "Please select an event type";
     if (step === 1) {
       if (!form.eventDate) e.eventDate = "Date is required";
-      if (!form.location || form.location.length < 2) e.location = "Location is required";
+      if (!form.location) e.location = "Please select a location";
       if (!form.expectedGuests || Number(form.expectedGuests) < 1)
         e.expectedGuests = "Enter guest count";
       if (!form.duration) e.duration = "Duration is required";
@@ -268,12 +308,14 @@ export function PlanEventWizard() {
                   </div>
                   <div>
                     <Label htmlFor="location">Location</Label>
-                    <Input
+                    <Select
                       id="location"
-                      placeholder="e.g. Kalpetta"
                       value={form.location}
                       onChange={(e) => update("location", e.target.value)}
-                    />
+                    >
+                      <option value="">Select district…</option>
+                      {DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}
+                    </Select>
                     <FieldError>{errors.location}</FieldError>
                   </div>
                   <div>
@@ -371,13 +413,53 @@ export function PlanEventWizard() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="vision">Tell us what you have in mind</Label>
+                  <div className="flex items-center justify-between gap-2">
+                    <Label htmlFor="vision">Tell us what you have in mind</Label>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {!recording && (
+                        <select
+                          value={micLang}
+                          onChange={(e) => setMicLang(e.target.value)}
+                          className="rounded-lg border border-border bg-background px-2 py-1 text-[11px] font-semibold text-foreground"
+                        >
+                          <option value="ml-IN">മലയാളം</option>
+                          <option value="en-IN">English</option>
+                          <option value="kn-IN">ಕನ್ನಡ</option>
+                          <option value="ta-IN">தமிழ்</option>
+                        </select>
+                      )}
+                      <button
+                        type="button"
+                        onClick={toggleMic}
+                        title={recording ? "Stop recording" : "Speak your vision"}
+                        className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                          recording
+                            ? "animate-pulse bg-red-100 text-red-600 ring-2 ring-red-400"
+                            : "bg-primary/10 text-primary hover:bg-primary/20"
+                        }`}
+                      >
+                        {recording ? (
+                          <><MicOff className="h-3.5 w-3.5" /> Stop</>
+                        ) : (
+                          <><Mic className="h-3.5 w-3.5" /> Speak</>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                  {recording && (
+                    <p className="mt-1 text-[11px] font-semibold text-red-500 animate-pulse">
+                      🎙 Listening… speak clearly in {
+                        { "ml-IN": "Malayalam", "en-IN": "English", "kn-IN": "Kannada", "ta-IN": "Tamil" }[micLang]
+                      }
+                    </p>
+                  )}
                   <Textarea
                     id="vision"
-                    placeholder="Describe the vibe, must-haves, colours, surprises…"
+                    placeholder="Describe the vibe, must-haves, colours, surprises… or use the mic above"
                     value={form.vision}
                     onChange={(e) => update("vision", e.target.value)}
                     rows={6}
+                    className="mt-1"
                   />
                   <FieldError>{errors.vision}</FieldError>
                 </div>
@@ -494,7 +576,7 @@ export function PlanEventWizard() {
                   <Loader2 className="h-4 w-4 animate-spin" /> Submitting…
                 </>
               ) : (
-                <>Let ShapeMyMoment Plan It</>
+                <>Make It Happen</>
               )}
             </Button>
           )}
