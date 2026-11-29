@@ -1,9 +1,10 @@
 import { NextRequest } from "next/server";
 import { connectDB } from "@/lib/mongodb";
-import { EventRequest, Notification } from "@/models";
+import { EventRequest, Notification, User } from "@/models";
 import { eventRequestSchema } from "@/lib/validations";
 import { created, handleApiError, ok } from "@/lib/api";
 import { generateRequestId } from "@/lib/utils";
+import crypto from "crypto";
 
 export async function GET(request: NextRequest) {
   try {
@@ -45,6 +46,23 @@ export async function POST(request: NextRequest) {
         role: "ADMIN",
         meta: { requestId },
       });
+
+      // Register / upsert user so they appear in the Users admin list
+      try {
+        const exists = await User.findOne({ email: data.email.toLowerCase() });
+        if (!exists) {
+          await User.create({
+            name: data.name,
+            email: data.email.toLowerCase(),
+            phone: data.phone,
+            passwordHash: crypto.randomBytes(32).toString("hex"),
+            role: "CUSTOMER",
+            isActive: true,
+          });
+        }
+      } catch {
+        // non-fatal — user upsert failure should not block the event request
+      }
 
       return created({ requestId: doc.requestId, id: String(doc._id) });
     } catch (dbError) {
