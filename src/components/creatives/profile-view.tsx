@@ -9,7 +9,6 @@ import {
   Instagram,
   Globe,
   Youtube,
-  MessageCircle,
   Share2,
   CheckCircle2,
   Sparkles,
@@ -24,7 +23,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input, Textarea, Label } from "@/components/ui/input";
-import { formatCurrency, getWhatsAppUrl } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 import { EVENT_TYPES } from "@/types";
 import type { DemoCreative, DemoReview } from "@/lib/data";
 
@@ -77,23 +76,20 @@ function PublicAvailabilityCalendar({ bookedDates = [], name }: { bookedDates?: 
           <div key={`empty-${idx}`} className="h-10 rounded-xl bg-transparent" />
         ))}
         {days.map(({ dayNum, dateStr, isBooked }) => (
-          <a
+          <div
             key={dateStr}
-            href={getWhatsAppUrl(`Hi! I'd like to check date booking availability for ${name} on date ${dateStr}.`)}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={isBooked ? `Reserved on ${dateStr}` : `Available on ${dateStr} — Tap to inquire`}
-            className={`h-10 flex flex-col items-center justify-center rounded-xl font-extrabold transition text-xs ${
+            title={isBooked ? `Reserved on ${dateStr}` : `Available on ${dateStr}`}
+            className={`h-10 flex flex-col items-center justify-center rounded-xl font-extrabold text-xs ${
               isBooked
                 ? "bg-rose-500/15 text-rose-600 border border-rose-500/30 cursor-not-allowed opacity-80"
-                : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 cursor-pointer shadow-2xs"
+                : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30"
             }`}
           >
             <span>{dayNum}</span>
             <span className="text-[9px] font-semibold opacity-70">
               {isBooked ? "Reserved" : "Open"}
             </span>
-          </a>
+          </div>
         ))}
       </div>
     </div>
@@ -112,6 +108,31 @@ export function CreativeProfileView({
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [showInstagramWarning, setShowInstagramWarning] = useState(false);
   const [activePortfolioCat, setActivePortfolioCat] = useState("ALL");
+
+  // Enquiry form state
+  const [showEnquiry, setShowEnquiry] = useState(false);
+  const [submittingEnquiry, setSubmittingEnquiry] = useState(false);
+  const [enquiry, setEnquiry] = useState({ name: "", phone: "", email: "", eventDate: "", eventType: c.eventTypes[0] || "Wedding", location: "", message: "" });
+
+  const submitEnquiry = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!enquiry.name || enquiry.phone.length < 10 || !enquiry.eventDate) {
+      toast.error("Please fill in name, phone and event date.");
+      return;
+    }
+    setSubmittingEnquiry(true);
+    try {
+      const res = await fetch("/api/photographers/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ photographerId: c.id, ...enquiry }) });
+      const json = await res.json();
+      if (!json.success) throw new Error(json.error);
+      toast.success("✅ We received your request! We'll get back to you within 10 minutes during working hours (8 AM – 10 PM IST).", { duration: 7000 });
+      setShowEnquiry(false);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Something went wrong");
+    } finally {
+      setSubmittingEnquiry(false);
+    }
+  };
 
   // Review Form State
   const [showReviewForm, setShowReviewForm] = useState(false);
@@ -217,8 +238,6 @@ export function CreativeProfileView({
       toast.success("Profile link copied to clipboard!");
     }
   };
-
-  const whatsappMessage = `Hi ${c.name}! I saw your ${c.category} profile on ShapeMyMoment and would like to inquire about availability and packages.`;
 
   // Dynamic Rating & Count
   const currentReviewCount = reviewsList.length;
@@ -366,24 +385,15 @@ export function CreativeProfileView({
                 </div>
               </div>
 
-              {/* Responsive WhatsApp Button (No Mobile Text Overflow) */}
-              <a
-                href={getWhatsAppUrl(whatsappMessage)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 w-full"
+              <Button
+                size="lg"
+                onClick={() => setShowEnquiry(true)}
+                className="mt-4 w-full bg-primary hover:bg-primary/90 text-primary-foreground gap-2 shadow-md font-extrabold text-sm py-3 h-auto rounded-2xl"
               >
-                <Button
-                  size="lg"
-                  className="w-full max-w-full bg-emerald-600 hover:bg-emerald-700 text-white gap-2 shadow-md font-extrabold text-xs sm:text-sm py-3 px-3.5 h-auto leading-snug text-center whitespace-normal rounded-2xl flex items-center justify-center"
-                >
-                  <MessageCircle className="h-5 w-5 shrink-0" />
-                  <span>Connect via ShapeMyMoment (+91 80899 09386)</span>
-                </Button>
-              </a>
-              <p className="mt-2 text-[11px] text-muted-foreground flex items-center gap-1">
-                <span>🔒 Direct artist booking via ShapeMyMoment Concierge</span>
-              </p>
+                <CalendarDays className="h-5 w-5 shrink-0" />
+                <span>Book / Send Enquiry</span>
+              </Button>
+              <p className="mt-2 text-[11px] text-muted-foreground">🔒 Enquiry handled by ShapeMyMoment Concierge</p>
             </div>
           </div>
 
@@ -400,14 +410,9 @@ export function CreativeProfileView({
                 </p>
               </div>
             </div>
-            <a
-              href={getWhatsAppUrl(`Hi! I'd like to check date availability for ${c.name} (${c.category}) through ShapeMyMoment.`)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="shrink-0 w-full sm:w-auto"
-            >
-              <Button size="sm" className="w-full sm:w-auto text-xs font-bold">Inquire Availability</Button>
-            </a>
+            <Button size="sm" onClick={() => setShowEnquiry(true)} className="shrink-0 w-full sm:w-auto text-xs font-bold">
+              Check Availability
+            </Button>
           </div>
 
           {/* Bio & Skills */}
@@ -473,16 +478,9 @@ export function CreativeProfileView({
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight">Portfolio Showcase</h2>
               <p className="text-xs sm:text-sm text-muted-foreground">Click any image to enlarge or customize style with our team</p>
             </div>
-            <a
-              href={getWhatsAppUrl(`Hi ShapeMyMoment Team! I am browsing ${c.name}'s portfolio showcase and would like to customize an event package for better planning and assurance.`)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto shrink-0"
-            >
-              <Button size="sm" variant="outline" className="w-full sm:w-auto text-xs font-bold gap-2 border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10">
-                <MessageCircle className="h-4 w-4" /> Customize Package or Chat with Team
-              </Button>
-            </a>
+            <Button size="sm" variant="outline" onClick={() => setShowEnquiry(true)} className="w-full sm:w-auto shrink-0 text-xs font-bold gap-2">
+              <CalendarDays className="h-4 w-4" /> Send Enquiry
+            </Button>
           </div>
 
           {/* Public Category Filter Pills */}
@@ -527,7 +525,6 @@ export function CreativeProfileView({
                 const imgUrl = item.imgUrl;
                 const caption = item.caption;
                 const eventType = item.eventType;
-                const itemWhatsappMsg = `Hi ShapeMyMoment Team! I am viewing ${c.name}'s portfolio item ("${caption}" - ${eventType}) and would like to customize this style or chat with your team for better planning and assurance.`;
                 return (
                   <div
                     key={idx}
@@ -549,17 +546,9 @@ export function CreativeProfileView({
                         </span>
                       </div>
 
-                      <a
-                        href={getWhatsAppUrl(itemWhatsappMsg)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="block w-full"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <Button size="sm" className="w-full h-8 text-[10px] sm:text-[11px] font-bold gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm px-2">
-                          <MessageCircle className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">Customize or Chat with Team</span>
-                        </Button>
-                      </a>
+                      <Button size="sm" onClick={(e) => { e.stopPropagation(); setShowEnquiry(true); }} className="w-full h-8 text-[10px] sm:text-[11px] font-bold gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm px-2">
+                        <CalendarDays className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">Enquire for My Event</span>
+                      </Button>
                     </div>
                   </div>
                 );
@@ -573,16 +562,9 @@ export function CreativeProfileView({
               <p className="text-xs text-muted-foreground max-w-md mx-auto">
                 Request private work samples directly via ShapeMyMoment Concierge on WhatsApp (+91 80899 09386).
               </p>
-              <a
-                href={getWhatsAppUrl(`Hi! I would like to request past work samples and portfolio for ${c.name} (${c.category}).`)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block"
-              >
-                <Button size="sm" variant="outline" className="text-xs gap-2 mt-1 font-bold">
-                  <MessageCircle className="h-4 w-4 text-emerald-600" /> Request Work Samples via Concierge
-                </Button>
-              </a>
+              <Button size="sm" variant="outline" onClick={() => setShowEnquiry(true)} className="text-xs gap-2 mt-1 font-bold">
+                <CalendarDays className="h-4 w-4" /> Send Enquiry
+              </Button>
             </div>
           )}
         </div>
@@ -784,18 +766,11 @@ export function CreativeProfileView({
             />
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 w-full bg-card/90 backdrop-blur-md p-3 rounded-2xl border border-border">
               <p className="text-xs font-bold text-foreground">
-                Liked this work style? Chat with our team for customization &amp; planning assurance!
+                Liked this work style? Send an enquiry and we&apos;ll match it for your event!
               </p>
-              <a
-                href={getWhatsAppUrl(`Hi ShapeMyMoment Team! I am viewing an enlarged portfolio image by ${c.name} (${selectedImage}) and would like to customize this style or chat with your team for better planning & assurance.`)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="shrink-0"
-              >
-                <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs gap-1.5 shadow-md">
-                  <MessageCircle className="h-4 w-4" /> Customize or Chat with Team
-                </Button>
-              </a>
+              <Button size="sm" onClick={() => { setSelectedImage(null); setShowEnquiry(true); }} className="shrink-0 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs gap-1.5 shadow-md">
+                <CalendarDays className="h-4 w-4" /> Enquire for My Event
+              </Button>
             </div>
           </div>
         </div>
@@ -849,17 +824,13 @@ export function CreativeProfileView({
                 </Button>
               </a>
 
-              <a
-                href={getWhatsAppUrl(`Hi! I want to inquire and book ${c.name} (${c.category}) through ShapeMyMoment Concierge for full price protection & booking guarantee.`)}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setShowInstagramWarning(false)}
-                className="w-full block"
+              <Button
+                variant="outline"
+                onClick={() => { setShowInstagramWarning(false); setShowEnquiry(true); }}
+                className="w-full border-primary/40 bg-primary/5 text-primary hover:bg-primary/10 font-bold text-xs gap-2 py-2.5"
               >
-                <Button variant="outline" className="w-full border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 font-bold text-xs gap-2 py-2.5">
-                  <MessageCircle className="h-4 w-4 text-emerald-600" /> Book Safely via ShapeMyMoment (+91 80899 09386)
-                </Button>
-              </a>
+                <CalendarDays className="h-4 w-4" /> Book Safely via ShapeMyMoment
+              </Button>
 
               <Button
                 variant="ghost"
@@ -870,6 +841,60 @@ export function CreativeProfileView({
                 Cancel &amp; Stay on ShapeMyMoment
               </Button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Enquiry Modal */}
+      {showEnquiry && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" onClick={() => setShowEnquiry(false)}>
+          <div className="rounded-3xl border border-border bg-card p-6 max-w-md w-full space-y-4 shadow-2xl animate-in fade-in zoom-in duration-200" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-extrabold">Send Enquiry</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">We&apos;ll get back within 10 mins (8 AM – 10 PM IST)</p>
+              </div>
+              <button onClick={() => setShowEnquiry(false)} className="text-muted-foreground hover:text-foreground p-1"><X className="h-4 w-4" /></button>
+            </div>
+            <form onSubmit={submitEnquiry} className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-xs font-bold">Your Name *</Label>
+                  <Input className="mt-1 text-xs" value={enquiry.name} onChange={e => setEnquiry(p => ({ ...p, name: e.target.value }))} placeholder="Full name" required />
+                </div>
+                <div>
+                  <Label className="text-xs font-bold">Phone *</Label>
+                  <Input className="mt-1 text-xs" value={enquiry.phone} onChange={e => setEnquiry(p => ({ ...p, phone: e.target.value }))} placeholder="+91 XXXXX XXXXX" required />
+                </div>
+              </div>
+              <div>
+                <Label className="text-xs font-bold">Email</Label>
+                <Input className="mt-1 text-xs" type="email" value={enquiry.email} onChange={e => setEnquiry(p => ({ ...p, email: e.target.value }))} placeholder="your@email.com" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-xs font-bold">Event Date *</Label>
+                  <Input className="mt-1 text-xs" type="date" value={enquiry.eventDate} onChange={e => setEnquiry(p => ({ ...p, eventDate: e.target.value }))} required />
+                </div>
+                <div>
+                  <Label className="text-xs font-bold">Event Type</Label>
+                  <select className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-xs" value={enquiry.eventType} onChange={e => setEnquiry(p => ({ ...p, eventType: e.target.value }))}>
+                    {EVENT_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <Label className="text-xs font-bold">Location</Label>
+                <Input className="mt-1 text-xs" value={enquiry.location} onChange={e => setEnquiry(p => ({ ...p, location: e.target.value }))} placeholder="City or venue" />
+              </div>
+              <div>
+                <Label className="text-xs font-bold">Message</Label>
+                <Textarea className="mt-1 text-xs" rows={3} value={enquiry.message} onChange={e => setEnquiry(p => ({ ...p, message: e.target.value }))} placeholder="Tell us about your event…" />
+              </div>
+              <Button type="submit" disabled={submittingEnquiry} className="w-full font-bold">
+                {submittingEnquiry ? "Sending…" : "Send Enquiry"}
+              </Button>
+            </form>
           </div>
         </div>
       )}

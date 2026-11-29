@@ -3,13 +3,13 @@
 import { useMemo, useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Search, BadgeCheck, MapPin, Star, MessageCircle, ArrowUpRight } from "lucide-react";
+import { Search, BadgeCheck, MapPin, Star, ArrowUpRight } from "lucide-react";
 import { Input, Select, Label } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/section";
 import { HoverLift } from "@/components/animations/motion";
-import { formatCurrency, getWhatsAppUrl } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 import { getDemoPhotographers, type DemoPhotographer } from "@/lib/data";
 import { EVENT_TYPES } from "@/types";
 
@@ -228,42 +228,29 @@ export function PhotographerDirectory({ initial }: { initial: DemoPhotographer[]
                 <span className="text-3xl">🎉</span>
                 <h3 className="text-base font-extrabold">We&apos;re building our network</h3>
                 <p className="text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
-                  Our team is personally onboarding verified creative partners across South India. Chat with us — we&apos;ll match you with the right partner for your event.
+                  Our team is personally onboarding verified creative partners across South India. Submit an enquiry — we&apos;ll match you with the right partner for your event.
                 </p>
-                <a href={getWhatsAppUrl("Hi ShapeMyMoment! I am looking for a creative partner for my event. Can you help me find the right one?")} target="_blank" rel="noopener noreferrer" className="inline-flex">
-                  <Button className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2 font-bold">
-                    <MessageCircle className="h-4 w-4" /> Find My Partner via WhatsApp
-                  </Button>
-                </a>
+                <Link href="/plan-event" className="inline-flex">
+                  <Button className="gap-2 font-bold">Find My Partner</Button>
+                </Link>
               </div>
             ) : (
               /* Partners exist but filters returned nothing */
               <div className="rounded-2xl border border-border bg-card p-10 text-center space-y-4">
-                <span className="flex justify-center">
-                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600">
-                    <MessageCircle className="h-7 w-7" />
-                  </span>
-                </span>
                 <div>
                   <p className="text-base font-extrabold text-foreground">
                     No partners found{location ? ` in "${location}"` : ""}
                   </p>
                   <p className="mt-1 text-sm text-muted-foreground max-w-sm mx-auto">
                     {location
-                      ? `We're growing our network in ${location}. Chat with us — we'll personally help you find the right creative partner nearby.`
-                      : "Try adjusting your filters, or chat with us and we'll find the right match."}
+                      ? `We're growing our network in ${location}. Submit an enquiry and we'll personally find the right partner for you.`
+                      : "Try adjusting your filters, or submit an enquiry and we'll find the right match."}
                   </p>
                 </div>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                  <a
-                    href={getWhatsAppUrl(`Hi ShapeMyMoment! I am looking for a creative partner${location ? ` in ${location}` : ""} for my event. Can you help?`)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Button className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2 font-bold">
-                      <MessageCircle className="h-4 w-4" /> Chat on WhatsApp
-                    </Button>
-                  </a>
+                  <Link href="/plan-event">
+                    <Button className="gap-2 font-bold">Submit Enquiry</Button>
+                  </Link>
                   {hasActiveFilters && (
                     <Button variant="outline" size="sm" onClick={() => { setCategory("all"); setQ(""); setLocation(""); setEventType(""); setMinExperience(""); setMaxPrice(""); setMinRating(""); setAvailability(""); setSort("recommended"); }}>
                       Clear Filters
@@ -346,22 +333,11 @@ export function PhotographerCard({ photographer: p }: { photographer: DemoPhotog
               {p.startingPrice ? formatCurrency(p.startingPrice) : "On request"}
             </p>
           </div>
-          <div className="flex items-center gap-1.5">
-            <a
-              href={getWhatsAppUrl(`Hi ${p.name}! I found you on ShapeMyMoment and would like to inquire about availability.`)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Button size="sm" className="h-8 px-2.5 text-[11px] font-bold gap-1 bg-emerald-600 hover:bg-emerald-700 text-white">
-                <MessageCircle className="h-3.5 w-3.5" /> Chat
-              </Button>
-            </a>
-            <Link href={`/photographers/${p.slug}`}>
-              <Button size="sm" variant="outline" className="h-8 px-2.5 text-[11px] font-bold gap-1">
-                Profile <ArrowUpRight className="h-3.5 w-3.5" />
-              </Button>
-            </Link>
-          </div>
+          <Link href={`/photographers/${p.slug}`} className="block w-full">
+            <Button size="sm" className="w-full h-8 px-2.5 text-[11px] font-bold gap-1">
+              View Profile & Book <ArrowUpRight className="h-3.5 w-3.5" />
+            </Button>
+          </Link>
         </div>
       </div>
     </article>
