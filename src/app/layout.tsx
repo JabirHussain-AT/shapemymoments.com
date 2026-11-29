@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "sonner";
+import { Analytics } from "@vercel/analytics/next";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { WhatsAppFloat } from "@/components/layout/whatsapp-float";
@@ -307,6 +308,7 @@ export default function RootLayout({
           <LocationPopup />
           <Toaster richColors position="top-right" closeButton />
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
