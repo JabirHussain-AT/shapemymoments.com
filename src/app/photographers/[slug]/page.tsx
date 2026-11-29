@@ -96,14 +96,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = await getPhotographer(slug);
   if (!p) return { title: "Photographer Not Found" };
+  const locationSuffix = p.location ? ` in ${p.location}` : " South India";
+  const title = `${p.name} — ${p.category} Photographer${locationSuffix}`;
+  const description = p.bio ||
+    `Book ${p.name}, a verified ${p.category} photographer${locationSuffix}. ${p.yearsOfExperience ? `${p.yearsOfExperience}+ years experience. ` : ""}View portfolio, packages and availability on ShapeMyMoment.`;
   return {
-    title: `${p.name} — Photographer`,
-    description: p.bio,
+    title,
+    description,
     alternates: { canonical: absoluteUrl(`/photographers/${slug}`) },
     openGraph: {
-      title: `${p.name} | ShapeMyMoment`,
-      description: p.bio,
-      images: p.coverImage ? [p.coverImage] : [],
+      title: `${p.name} | ${p.category} Photographer | ShapeMyMoment`,
+      description,
+      images: p.coverImage ? [{ url: p.coverImage, width: 1200, height: 630, alt: `${p.name} portfolio` }] : [],
     },
   };
 }

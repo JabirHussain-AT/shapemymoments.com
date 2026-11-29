@@ -9,10 +9,25 @@ import { absoluteUrl, formatCurrency } from "@/lib/utils";
 import { FadeIn } from "@/components/animations/motion";
 
 export const metadata: Metadata = {
-  title: "ShapeMyMoment Event Packages — Plan Your Perfect Celebration",
+  title: "Wedding & Event Packages South India — Custom Celebration Packages",
   description:
-    "Explore customizable event packages for birthdays, weddings, corporate events and more. Starting prices configurable — every package can be tailored.",
+    "Explore customizable wedding, engagement and event packages across South India. Birthday parties, corporate celebrations, naming ceremonies and more — every package tailored to your budget and vision by ShapeMyMoment.",
+  keywords: [
+    "wedding packages Kerala",
+    "event packages South India",
+    "affordable wedding package Kerala",
+    "birthday party packages Kerala",
+    "corporate event packages Kerala",
+    "engagement party packages",
+    "custom event packages India",
+  ],
   alternates: { canonical: absoluteUrl("/packages") },
+  openGraph: {
+    title: "Wedding & Event Packages South India | ShapeMyMoment",
+    description:
+      "Custom wedding, engagement, birthday and corporate event packages across South India. Tell us your budget — we'll shape the rest.",
+    images: [{ url: absoluteUrl("/opengraph-image"), width: 1200, height: 630 }],
+  },
 };
 
 export default async function PackagesPage() {

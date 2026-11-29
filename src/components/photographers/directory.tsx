@@ -355,9 +355,8 @@ export function PhotographerCard({
 }: {
   photographer: DemoPhotographer;
 }) {
-  const hasReviews = Number(p.reviewCount) > 0;
-  const displayRating = hasReviews ? p.rating.toFixed(1) : "1.0";
-  const ratingText = hasReviews ? `(${p.reviewCount})` : "(New)";
+  const reviewCount = Number(p.reviewCount) || 0;
+  const hasReviews = reviewCount > 0;
 
   return (
     <article className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs transition hover:-translate-y-0.5">
@@ -387,13 +386,14 @@ export function PhotographerCard({
               <MapPin className="h-3.5 w-3.5 text-primary" /> {p.location}
             </p>
           </div>
-          {/* Rating Badge (1.0 if no reviews) */}
-          <div className="text-right shrink-0">
-            <p className="flex items-center gap-1 font-bold text-xs text-foreground bg-background border border-border px-2 py-0.5 rounded-full shadow-2xs">
-              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {displayRating}
-            </p>
-            <p className="text-[10px] text-muted-foreground mt-0.5 font-medium">{ratingText}</p>
-          </div>
+          {hasReviews && (
+            <div className="text-right shrink-0">
+              <p className="flex items-center gap-1 font-bold text-xs text-foreground bg-background border border-border px-2 py-0.5 rounded-full shadow-2xs">
+                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {p.rating.toFixed(1)}
+              </p>
+              <p className="text-[10px] text-muted-foreground mt-0.5 font-medium">{reviewCount} review{reviewCount !== 1 ? "s" : ""}</p>
+            </div>
+          )}
         </div>
 
         <p className="text-xs text-muted-foreground font-medium">

@@ -96,14 +96,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const c = await getCreative(slug);
   if (!c) return { title: "Creative Profile Not Found" };
+  const locationSuffix = c.location ? ` in ${c.location}` : " South India";
+  const description = c.bio ||
+    `Book ${c.name}, a verified ${c.category}${locationSuffix}. ${c.yearsOfExperience ? `${c.yearsOfExperience}+ years experience. ` : ""}View portfolio, packages and availability on ShapeMyMoment.`;
   return {
-    title: `${c.name} — ${c.category} | ShapeMyMoment`,
-    description: c.bio,
+    title: `${c.name} — ${c.category}${locationSuffix} | ShapeMyMoment`,
+    description,
     alternates: { canonical: absoluteUrl(`/creatives/${slug}`) },
     openGraph: {
-      title: `${c.name} (${c.category}) | ShapeMyMoment`,
-      description: c.bio,
-      images: c.coverImage ? [c.coverImage] : [],
+      title: `${c.name} | ${c.category} | ShapeMyMoment`,
+      description,
+      images: c.coverImage ? [{ url: c.coverImage, width: 1200, height: 630, alt: `${c.name} portfolio` }] : [],
     },
   };
 }

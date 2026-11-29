@@ -12,10 +12,10 @@ const footerLinks = [
     title: "Network",
     links: [
       { href: "/plan-event", label: "Plan Your Event" },
-      { href: "/creatives/register", label: "Join as Creative" },
-      { href: "/creatives/login", label: "Creative Partner Login" },
       { href: "/#creatives-section", label: "Creative Showcase" },
+      { href: "/photographers", label: "Find Creatives" },
       { href: "/packages", label: "Packages" },
+      { href: "/calendar", label: "Event Calendar" },
     ],
   },
   {
@@ -115,7 +115,11 @@ export function SiteFooter() {
 
       <div className="container-page flex flex-col gap-2 border-t border-white/10 py-6 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
         <p>© {new Date().getFullYear()} ShapeMyMoment. All rights reserved.</p>
-        <p>shapemymoment.com</p>
+        <p className="flex items-center gap-1.5">
+          <span>🇮🇳 Made with love in Kerala</span>
+          <span className="text-white/20">·</span>
+          <span>shapemymoment.com</span>
+        </p>
       </div>
     </footer>
   );

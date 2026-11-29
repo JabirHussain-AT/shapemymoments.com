@@ -16,7 +16,7 @@ const navLinks = [
   { href: "/plan-event", label: "Plan Event" },
   { href: "/#creatives-section", label: "Creatives" },
   { href: "/packages", label: "Packages" },
-  { href: "/careers", label: "Careers" },
+  { href: "/calendar", label: "Calendar" },
   { href: "/store", label: "Store" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
@@ -93,24 +93,6 @@ export function SiteHeader() {
 
           <div className="hidden items-center gap-2 md:flex">
             <ThemeToggle />
-            <Link href="/creatives/login">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-9 px-2.5 text-xs font-semibold hover:bg-muted text-foreground"
-              >
-                Partner Login
-              </Button>
-            </Link>
-            <Link href="/creatives/register">
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-9 px-3 text-xs font-semibold border-black bg-black text-white hover:bg-zinc-800 dark:bg-zinc-900 dark:border-zinc-700 dark:text-white dark:hover:bg-zinc-800 shadow-xs"
-              >
-                Join Network
-              </Button>
-            </Link>
             <Link href="/plan-event" onClick={celebrate}>
               <Button size="sm" className="h-9 px-3 text-xs font-semibold shadow-xs">
                 Plan Event
@@ -158,18 +140,6 @@ export function SiteHeader() {
                   </motion.div>
                 ))}
                 <div className="mt-3 grid gap-2">
-                  <div className="grid grid-cols-2 gap-2">
-                    <Link href="/creatives/login">
-                      <Button variant="outline" className="w-full text-xs font-semibold">
-                        Partner Login
-                      </Button>
-                    </Link>
-                    <Link href="/creatives/register">
-                      <Button variant="outline" className="w-full text-xs font-semibold bg-zinc-900 text-white dark:bg-zinc-800">
-                        Join Network
-                      </Button>
-                    </Link>
-                  </div>
                   <Link href="/plan-event" onClick={celebrate}>
                     <Button className="w-full">Plan My Event</Button>
                   </Link>
