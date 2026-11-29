@@ -576,7 +576,7 @@ export function PlanEventWizard() {
                   <Loader2 className="h-4 w-4 animate-spin" /> Submitting…
                 </>
               ) : (
-                <>Let ShapeMyMoment Plan It</>
+                <>Make It Happen ✨</>
               )}
             </Button>
           )}
