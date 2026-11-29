@@ -316,7 +316,7 @@ export function ReviewsSection({ reviews }: { reviews: DemoReview[] }) {
                   </div>
                 </div>
                 <p className="mt-2 text-xs text-amber-500">{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</p>
-                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">"{review.review}"</p>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">&ldquo;{review.review}&rdquo;</p>
               </article>
             </FadeIn>
           ))}

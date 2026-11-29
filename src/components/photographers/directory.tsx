@@ -7,7 +7,6 @@ import { Search, BadgeCheck, MapPin, Star, ArrowUpRight } from "lucide-react";
 import { Input, Select, Label } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { EmptyState } from "@/components/ui/section";
 import { HoverLift } from "@/components/animations/motion";
 import { formatCurrency } from "@/lib/utils";
 import { getDemoPhotographers, type DemoPhotographer } from "@/lib/data";
