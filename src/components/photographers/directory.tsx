@@ -55,7 +55,7 @@ function SuggestCard({ p }: { p: DemoPhotographer }) {
   return (
     <Link
       href={`/photographers/${p.slug}`}
-      className="relative flex-none w-[76vw] max-w-[300px] rounded-3xl overflow-hidden shadow-xl snap-start active:scale-[0.97] transition-transform"
+      className="relative flex-none w-[78vw] max-w-[310px] rounded-3xl overflow-hidden shadow-xl snap-start active:scale-[0.97] transition-transform"
     >
       <div className="relative aspect-[3/4]">
         <Image src={coverSrc} alt={p.name} fill className="object-cover" sizes="76vw" />
@@ -64,7 +64,7 @@ function SuggestCard({ p }: { p: DemoPhotographer }) {
         <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/85" />
 
         {/* Top row */}
-        <div className="absolute top-0 left-0 right-0 flex items-center justify-between p-3">
+        <div className="absolute top-0 left-0 right-0 flex items-center justify-between p-4">
           <span className={`rounded-full px-2.5 py-1 text-[10px] font-black text-white tracking-wide ${getCategoryColor(p.category)}`}>
             {getCategoryShortLabel(p.category)}
           </span>
@@ -81,7 +81,7 @@ function SuggestCard({ p }: { p: DemoPhotographer }) {
         </div>
 
         {/* Bottom info */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 space-y-1.5">
+        <div className="absolute bottom-0 left-0 right-0 p-5 space-y-1.5">
           {hasReviews && (
             <div className="flex items-center gap-1">
               {[...Array(Math.round(p.rating))].map((_, i) => (
@@ -433,7 +433,7 @@ export function PhotographerDirectory({
                     {suggests.length} picks
                   </span>
                 </div>
-                <div className="flex gap-3 overflow-x-auto pb-3 scrollbar-none -mx-4 px-4 snap-x snap-mandatory">
+                <div className="flex gap-4 overflow-x-auto pb-3 scrollbar-none -mx-4 px-4 snap-x snap-mandatory">
                   {suggests.map((p) => <SuggestCard key={p.id} p={p} />)}
                   {/* End spacer */}
                   <div className="flex-none w-1" />
