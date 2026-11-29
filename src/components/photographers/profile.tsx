@@ -15,8 +15,6 @@ import {
   Share2,
   ChevronDown,
   ChevronUp,
-  ChevronLeft,
-  ChevronRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -106,8 +104,6 @@ export function PhotographerProfile({
   const [submitting, setSubmitting] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [calOpen, setCalOpen] = useState(false);
-  const [slideIdx, setSlideIdx] = useState(0);
-
   // Review Form State
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [revName, setRevName] = useState("");
@@ -245,7 +241,7 @@ export function PhotographerProfile({
 
   return (
     <div>
-      <div className="relative h-52 w-full sm:h-72 lg:h-80">
+      <div className="relative h-36 w-full sm:h-52">
         <Image
           src={p.coverImage || p.profilePhoto}
           alt={`${p.name} cover`}
@@ -257,101 +253,79 @@ export function PhotographerProfile({
         <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
       </div>
 
-      <div className="container-page relative -mt-16 pb-16 sm:-mt-20">
-        <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
+      <div className="container-page relative -mt-12 pb-12 sm:-mt-16">
+        <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
           <div>
-            <div className="rounded-2xl border border-border bg-card p-5 premium-shadow sm:p-8 space-y-6">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-                <div className="relative h-28 w-28 overflow-hidden rounded-2xl border-4 border-card shadow-md sm:h-32 sm:w-32">
-                  <Image
-                    src={p.profilePhoto}
-                    alt={p.name}
-                    fill
-                    className="object-cover"
-                  />
+            <div className="rounded-2xl border border-border bg-card p-4 sm:p-6 space-y-5">
+              {/* Header row */}
+              <div className="flex items-start gap-3 sm:gap-4">
+                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 border-card shadow-md sm:h-24 sm:w-24">
+                  <Image src={p.profilePhoto} alt={p.name} fill className="object-cover" />
                 </div>
-                <div className="flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="text-2xl font-bold sm:text-3xl">{p.name}</h1>
-                    <Badge className="bg-emerald-600 text-white font-bold gap-1 shadow-2xs">
-                      Partnered with ShapeMyMoment
-                    </Badge>
-                    <button
-                      onClick={shareProfile}
-                      title="Share profile & calendar"
-                      className="ml-auto flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-[11px] font-bold text-muted-foreground hover:text-foreground hover:border-primary/40 transition"
-                    >
-                      <Share2 className="h-3.5 w-3.5" /> Share Profile
-                    </button>
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <h1 className="text-lg font-extrabold sm:text-xl leading-tight">{p.name}</h1>
+                    {p.verified && (
+                      <Badge className="bg-blue-600 text-white font-bold text-[10px] gap-0.5 px-1.5 py-0.5">
+                        <ShieldCheck className="h-3 w-3" /> Verified
+                      </Badge>
+                    )}
                   </div>
                   {p.location && (
-                    <p className="mt-2 flex items-center gap-1 text-muted-foreground text-sm">
-                      <MapPin className="h-4 w-4" /> {p.location}
+                    <p className="mt-1 flex items-center gap-1 text-muted-foreground text-xs">
+                      <MapPin className="h-3.5 w-3.5" /> {p.location}
                     </p>
                   )}
-                  <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
                     {currentReviewCount > 0 && (
-                      <span className="flex items-center gap-1 font-semibold text-amber-600">
-                        <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                      <span className="flex items-center gap-1 font-bold text-amber-600">
+                        <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                         {avgRating} <span className="text-muted-foreground font-normal">({currentReviewCount})</span>
                       </span>
                     )}
                     {p.yearsOfExperience > 0 && (
                       <span className="flex items-center gap-1 text-muted-foreground">
-                        <Clock className="h-4 w-4" /> {p.yearsOfExperience}+ yrs
+                        <Clock className="h-3.5 w-3.5" /> {p.yearsOfExperience}+ yrs
                       </span>
                     )}
                     {p.hourlyRate ? (
-                      <span className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-bold text-emerald-600">
-                        {formatCurrency(p.hourlyRate)} / hr
+                      <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-bold text-emerald-700">
+                        {formatCurrency(p.hourlyRate)}/hr
                       </span>
                     ) : null}
+                  </div>
+                  <div className="mt-2 flex gap-2">
+                    <button
+                      onClick={shareProfile}
+                      className="flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-bold text-muted-foreground hover:text-foreground transition"
+                    >
+                      <Share2 className="h-3 w-3" /> Share
+                    </button>
+                    <Badge className="bg-emerald-600 text-white font-bold text-[9px] px-2 py-0.5">
+                      ShapeMyMoment Partner
+                    </Badge>
                   </div>
                 </div>
               </div>
 
-              <section>
-                <h2 className="text-lg font-semibold">About</h2>
-                <p className="mt-2 leading-relaxed text-muted-foreground text-sm">
-                  {p.bio || `Creative partner profile for ${p.name} on ShapeMyMoment South India Network.`}
+              {/* Bio — compact, no heading */}
+              {(p.bio || p.experience) && (
+                <p className="text-xs text-muted-foreground leading-relaxed border-t border-border pt-4">
+                  {p.bio || p.experience}
                 </p>
-              </section>
-
-              {p.experience && (
-                <section>
-                  <h2 className="text-lg font-semibold">Experience</h2>
-                  <p className="mt-2 leading-relaxed text-muted-foreground text-sm">
-                    {p.experience}
-                  </p>
-                </section>
               )}
 
-              <section className="grid gap-6 sm:grid-cols-2">
-                {p.specializations && p.specializations.length > 0 && (
-                  <div>
-                    <h2 className="text-lg font-semibold">Specializations</h2>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {p.specializations.map((s) => (
-                        <Badge key={s} variant="outline">
-                          {s}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {p.eventTypes && p.eventTypes.length > 0 && (
-                  <div>
-                    <h2 className="text-lg font-semibold">Event types</h2>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {p.eventTypes.map((s) => (
-                        <Badge key={s} variant="pink">
-                          {s}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </section>
+              {/* Chips row: specializations + event types */}
+              {((p.specializations?.length ?? 0) > 0 || (p.eventTypes?.length ?? 0) > 0) && (
+                <div className="flex flex-wrap gap-1.5 border-t border-border pt-4">
+                  {p.specializations?.map((s) => (
+                    <Badge key={s} variant="outline" className="text-[10px] px-2 py-0.5">{s}</Badge>
+                  ))}
+                  {p.eventTypes?.map((s) => (
+                    <Badge key={s} variant="pink" className="text-[10px] px-2 py-0.5">{s}</Badge>
+                  ))}
+                </div>
+              )}
 
               {/* Public Availability Calendar — collapsed by default */}
               <section>
@@ -372,27 +346,21 @@ export function PhotographerProfile({
                 )}
               </section>
 
-              {/* Guarantees */}
-              <section className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5 space-y-3">
-                <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
-                  <ShieldCheck className="h-5 w-5 text-emerald-600" />
-                  <h3 className="font-bold text-sm text-foreground">ShapeMyMoment Partner Guarantees</h3>
-                </div>
-                <div className="grid gap-2.5 sm:grid-cols-2 text-xs">
-                  {[
-                    "ShapeMyMoment 100% On-Time Service Delivery Guarantee",
-                    "Direct Concierge Booking & Price Protection (Zero hidden fees)",
-                    "Partner Network Quality Audit & Coordination",
-                    "Secure Escrow Protection & Support",
-                  ].map((guarantee, i) => (
-                    <div key={i} className="flex items-start gap-2 rounded-xl border border-emerald-500/20 bg-background p-3">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                      <span className="font-bold text-foreground">{guarantee}</span>
-                    </div>
-                  ))}
-                </div>
+              {/* Guarantees — compact chips */}
+              <section className="flex flex-wrap gap-1.5 border-t border-border pt-4">
+                {[
+                  "On-Time Delivery",
+                  "Price Protection",
+                  "Quality Audited",
+                  "Secure Booking",
+                ].map((g) => (
+                  <span key={g} className="flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/8 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
+                    <CheckCircle2 className="h-3 w-3 shrink-0" /> {g}
+                  </span>
+                ))}
               </section>
 
+              {/* Portfolio — horizontal thumbnail strip */}
               {(() => {
                 const slides = (p.portfolio || [])
                   .map((item: unknown) => {
@@ -404,63 +372,39 @@ export function PhotographerProfile({
                   .filter(Boolean)
                   .slice(0, 10) as { url: string; caption: string }[];
                 if (slides.length === 0) return null;
-                const cur = slides[slideIdx] ?? slides[0];
                 return (
-                  <section>
-                    <div className="flex items-center justify-between gap-3 mb-3">
-                      <h2 className="flex items-center gap-2 text-base font-bold">
-                        <Camera className="h-4 w-4 text-primary shrink-0" /> Portfolio
-                        <span className="text-xs font-normal text-muted-foreground">{slideIdx + 1} / {slides.length}</span>
+                  <section className="border-t border-border pt-4">
+                    <div className="flex items-center justify-between mb-2.5">
+                      <h2 className="flex items-center gap-1.5 text-sm font-bold">
+                        <Camera className="h-4 w-4 text-primary" /> Work Portfolio
+                        <span className="text-[11px] font-normal text-muted-foreground">{slides.length} photos</span>
                       </h2>
-                      <Button size="sm" variant="outline" className="text-xs font-bold" onClick={() => setShowForm(true)}>
-                        Send Enquiry
-                      </Button>
                     </div>
-                    <div className="relative overflow-hidden rounded-2xl border border-border bg-muted">
-                      <div
-                        className="relative h-72 sm:h-96 w-full cursor-pointer"
-                        onClick={() => setSelectedImage(cur.url)}
-                      >
-                        <Image
-                          src={cur.url}
-                          alt={cur.caption || `${p.name} portfolio ${slideIdx + 1}`}
-                          fill
-                          className="object-cover"
-                          sizes="(max-width:768px) 100vw, 60vw"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                        {cur.caption && (
-                          <p className="absolute bottom-3 left-4 text-xs font-bold text-white drop-shadow">{cur.caption}</p>
-                        )}
-                      </div>
-                      {slides.length > 1 && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => setSlideIdx((i) => (i - 1 + slides.length) % slides.length)}
-                            className="absolute left-2 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70 transition"
-                          >
-                            <ChevronLeft className="h-5 w-5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setSlideIdx((i) => (i + 1) % slides.length)}
-                            className="absolute right-2 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70 transition"
-                          >
-                            <ChevronRight className="h-5 w-5" />
-                          </button>
-                          <div className="absolute bottom-3 right-4 flex gap-1.5">
-                            {slides.map((_, i) => (
-                              <button
-                                key={i}
-                                type="button"
-                                onClick={() => setSlideIdx(i)}
-                                className={`h-1.5 rounded-full transition-all ${i === slideIdx ? "w-5 bg-white" : "w-1.5 bg-white/50"}`}
-                              />
-                            ))}
-                          </div>
-                        </>
-                      )}
+                    {/* Thumbnail scroll */}
+                    <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
+                      {slides.map((slide, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => setSelectedImage(slide.url)}
+                          className={`relative shrink-0 overflow-hidden rounded-xl border-2 transition ${
+                            i === 0 ? "h-28 w-28 border-primary/40" : "h-20 w-20 border-border hover:border-primary/40"
+                          }`}
+                        >
+                          <Image
+                            src={slide.url}
+                            alt={slide.caption || `${p.name} ${i + 1}`}
+                            fill
+                            className="object-cover"
+                            sizes="112px"
+                          />
+                          {i === 0 && (
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent flex items-end p-1.5">
+                              <span className="text-[9px] font-bold text-white">Featured</span>
+                            </div>
+                          )}
+                        </button>
+                      ))}
                     </div>
                   </section>
                 );
