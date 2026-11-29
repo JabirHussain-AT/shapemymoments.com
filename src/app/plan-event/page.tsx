@@ -49,18 +49,30 @@ export default function PlanEventPage() {
             Tell us what you want — ShapeMyMoment takes care of the rest.
           </p>
 
-          {/* Direct WhatsApp Callout Banner */}
-          <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 px-5 py-3 text-emerald-900 shadow-xs">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-600 text-white font-bold">
+        </div>
+        <Suspense
+          fallback={
+            <div className="flex justify-center py-20">
+              <LoadingSpinner />
+            </div>
+          }
+        >
+          <PlanEventWizard />
+        </Suspense>
+
+        {/* Direct WhatsApp Callout Banner — shown after the form */}
+        <div className="mx-auto mt-10 max-w-3xl">
+          <div className="inline-flex w-full flex-wrap items-center justify-center gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 px-5 py-4 text-emerald-900 shadow-xs dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-200">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-600 text-white font-bold text-lg">
               💬
             </span>
             <div className="text-left text-xs sm:text-sm">
-              <p className="font-extrabold">Instant WhatsApp Planning &amp; Hotline:</p>
+              <p className="font-extrabold">Prefer a quick call or WhatsApp?</p>
               <a
                 href="https://wa.me/918089909386?text=Hi%20ShapeMyMoment!%20I%20want%20to%20plan%20an%20event."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-bold text-emerald-700 underline hover:text-emerald-800"
+                className="font-bold text-emerald-700 underline hover:text-emerald-800 dark:text-emerald-400"
               >
                 +91 80899 09386
               </a>
@@ -75,15 +87,6 @@ export default function PlanEventPage() {
             </a>
           </div>
         </div>
-        <Suspense
-          fallback={
-            <div className="flex justify-center py-20">
-              <LoadingSpinner />
-            </div>
-          }
-        >
-          <PlanEventWizard />
-        </Suspense>
       </div>
     </div>
   );

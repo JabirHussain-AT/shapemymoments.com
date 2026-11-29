@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Check, ChevronLeft, ChevronRight, Loader2, Sparkles } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Loader2, Mic, MicOff, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea, Select, Label, FieldError } from "@/components/ui/input";
@@ -75,6 +75,9 @@ export function PlanEventWizard() {
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confetti, setConfetti] = useState(false);
+  const [recording, setRecording] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const recognitionRef = useRef<any>(null);
   const [form, setForm] = useState<FormState>(() => ({
     ...initial,
     eventType: params.get("type") || "",
@@ -96,6 +99,41 @@ export function PlanEventWizard() {
         : [...prev.services, service],
     }));
     setErrors((prev) => ({ ...prev, services: "" }));
+  };
+
+  const toggleMic = () => {
+    if (typeof window === "undefined") return;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) {
+      toast.error("Voice input is not supported in this browser. Try Chrome or Edge.");
+      return;
+    }
+    if (recording) {
+      recognitionRef.current?.stop();
+      setRecording(false);
+      return;
+    }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const sr: any = new SR();
+    sr.lang = "en-IN";
+    sr.interimResults = false;
+    sr.continuous = true;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    sr.onresult = (e: any) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const transcript = Array.from(e.results as any[])
+        .slice(e.resultIndex)
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        .map((r: any) => r[0].transcript)
+        .join(" ");
+      update("vision", (form.vision ? form.vision + " " : "") + transcript.trim());
+    };
+    sr.onerror = () => { setRecording(false); };
+    sr.onend = () => { setRecording(false); };
+    sr.start();
+    recognitionRef.current = sr;
+    setRecording(true);
   };
 
   const validateStep = () => {
@@ -374,13 +412,37 @@ export function PlanEventWizard() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="vision">Tell us what you have in mind</Label>
+                  <div className="flex items-center justify-between gap-2">
+                    <Label htmlFor="vision">Tell us what you have in mind</Label>
+                    <button
+                      type="button"
+                      onClick={toggleMic}
+                      title={recording ? "Stop recording" : "Speak your vision"}
+                      className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                        recording
+                          ? "animate-pulse bg-red-100 text-red-600 ring-2 ring-red-400"
+                          : "bg-primary/10 text-primary hover:bg-primary/20"
+                      }`}
+                    >
+                      {recording ? (
+                        <><MicOff className="h-3.5 w-3.5" /> Stop</>
+                      ) : (
+                        <><Mic className="h-3.5 w-3.5" /> Speak</>
+                      )}
+                    </button>
+                  </div>
+                  {recording && (
+                    <p className="mt-1 text-[11px] font-semibold text-red-500 animate-pulse">
+                      🎙 Listening… speak your vision clearly
+                    </p>
+                  )}
                   <Textarea
                     id="vision"
-                    placeholder="Describe the vibe, must-haves, colours, surprises…"
+                    placeholder="Describe the vibe, must-haves, colours, surprises… or use the mic above"
                     value={form.vision}
                     onChange={(e) => update("vision", e.target.value)}
                     rows={6}
+                    className="mt-1"
                   />
                   <FieldError>{errors.vision}</FieldError>
                 </div>
