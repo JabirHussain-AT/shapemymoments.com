@@ -12,6 +12,7 @@ import { HoverLift } from "@/components/animations/motion";
 import { formatCurrency } from "@/lib/utils";
 import { getDemoPhotographers, type DemoPhotographer } from "@/lib/data";
 import { EVENT_TYPES } from "@/types";
+import { DISTRICTS } from "@/lib/locations";
 
 const CATEGORY_TABS = [
   { id: "all", label: "✨ All" },
@@ -142,12 +143,10 @@ export function PhotographerDirectory({ initial, initialCategory = "all" }: { in
 
             <div>
               <Label className="text-xs font-bold">Location</Label>
-              <Input
-                placeholder="City or district…"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                className="mt-1 text-xs"
-              />
+              <Select value={location} onChange={(e) => setLocation(e.target.value)} className="mt-1 text-xs">
+                <option value="">All locations</option>
+                {DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}
+              </Select>
             </div>
 
             <div>

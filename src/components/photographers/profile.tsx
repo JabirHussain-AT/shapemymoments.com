@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input, Textarea, Select, Label, FieldError } from "@/components/ui/input";
 import { formatCurrency } from "@/lib/utils";
+import { DISTRICTS } from "@/lib/locations";
 import { EVENT_TYPES } from "@/types";
 import type { DemoPhotographer, DemoReview } from "@/lib/data";
 
@@ -206,7 +207,7 @@ export function PhotographerProfile({
     e.preventDefault();
     const errs: Record<string, string> = {};
     if (!form.eventDate) errs.eventDate = "Required";
-    if (form.location.length < 2) errs.location = "Required";
+    if (!form.location) errs.location = "Please select a location";
     if (form.message.length < 10) errs.message = "Please add more detail";
     if (form.name.length < 2) errs.name = "Required";
     if (form.phone.length < 10) errs.phone = "Valid phone required";
@@ -646,11 +647,11 @@ export function PhotographerProfile({
                   <FieldError>{errors.eventDate}</FieldError>
                 </div>
                 <div>
-                  <Label>Location</Label>
-                  <Input
-                    value={form.location}
-                    onChange={(e) => setForm({ ...form, location: e.target.value })}
-                  />
+                  <Label>Event Location</Label>
+                  <Select value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })}>
+                    <option value="">Select district…</option>
+                    {DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}
+                  </Select>
                   <FieldError>{errors.location}</FieldError>
                 </div>
                 <div>

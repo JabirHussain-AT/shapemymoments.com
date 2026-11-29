@@ -10,6 +10,7 @@ import { Input, Textarea, Select, Label, FieldError } from "@/components/ui/inpu
 import { ConfettiBurst } from "@/components/animations/motion";
 import { EVENT_SERVICES, CONTACT_METHODS } from "@/types";
 import { formatCurrency } from "@/lib/utils";
+import { DISTRICTS } from "@/lib/locations";
 
 const EVENT_OPTIONS = [
   "Birthday",
@@ -102,7 +103,7 @@ export function PlanEventWizard() {
     if (step === 0 && !form.eventType) e.eventType = "Please select an event type";
     if (step === 1) {
       if (!form.eventDate) e.eventDate = "Date is required";
-      if (!form.location || form.location.length < 2) e.location = "Location is required";
+      if (!form.location) e.location = "Please select a location";
       if (!form.expectedGuests || Number(form.expectedGuests) < 1)
         e.expectedGuests = "Enter guest count";
       if (!form.duration) e.duration = "Duration is required";
@@ -268,12 +269,14 @@ export function PlanEventWizard() {
                   </div>
                   <div>
                     <Label htmlFor="location">Location</Label>
-                    <Input
+                    <Select
                       id="location"
-                      placeholder="e.g. Kalpetta"
                       value={form.location}
                       onChange={(e) => update("location", e.target.value)}
-                    />
+                    >
+                      <option value="">Select district…</option>
+                      {DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}
+                    </Select>
                     <FieldError>{errors.location}</FieldError>
                   </div>
                   <div>

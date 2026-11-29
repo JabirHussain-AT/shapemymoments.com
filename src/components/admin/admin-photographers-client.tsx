@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import type { DemoCreative } from "@/lib/data";
 import { formatCurrency } from "@/lib/utils";
+import { DISTRICTS } from "@/lib/locations";
 
 function getCategoryBadge(category: string) {
   const c = (category || "").toLowerCase();
@@ -300,13 +301,15 @@ export function AdminPhotographersClient({ creatives: initial }: { creatives: De
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label className="font-bold">Location (City / District) *</Label>
-                  <Input
-                    className="text-xs mt-1"
-                    placeholder="e.g. Kalpetta, Wayanad"
+                  <select
+                    className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-xs"
                     value={newPartner.location}
                     onChange={(e) => setNewPartner({ ...newPartner, location: e.target.value })}
                     required
-                  />
+                  >
+                    <option value="">Select district…</option>
+                    {DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}
+                  </select>
                 </div>
                 <div>
                   <Label className="font-bold">Years of Experience</Label>
@@ -466,11 +469,14 @@ export function AdminPhotographersClient({ creatives: initial }: { creatives: De
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label className="font-bold">Location (City / District) *</Label>
-                  <Input
-                    className="text-xs mt-1"
+                  <select
+                    className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-xs"
                     value={editingCreative.location}
                     onChange={(e) => setEditingCreative({ ...editingCreative, location: e.target.value })}
-                  />
+                  >
+                    <option value="">Select district…</option>
+                    {DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}
+                  </select>
                 </div>
                 <div>
                   <Label className="font-bold">Years of Experience</Label>
