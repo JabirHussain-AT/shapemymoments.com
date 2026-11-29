@@ -172,9 +172,6 @@ export function HoneymoonSection() {
           <div className="grid lg:grid-cols-2">
             {/* Text */}
             <div className="p-7 sm:p-10 flex flex-col justify-center">
-              <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 text-emerald-700 px-3 py-1 text-[11px] font-bold uppercase tracking-wider mb-4 w-fit">
-                <MapPin className="h-3.5 w-3.5" /> New · Launched in Wayanad
-              </div>
               <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl text-balance">
                 Honeymoon & Couple Trips
                 <span className="block text-primary mt-1">crafted just for you</span>
@@ -232,8 +229,8 @@ export function HoneymoonSection() {
               {/* Bottom right */}
               <div className="relative overflow-hidden">
                 <Image
-                  src="https://images.unsplash.com/photo-1522771739844-6a9f6a5e62eb?w=600&q=80"
-                  alt="Romantic couple moment"
+                  src="https://images.unsplash.com/photo-1596178060671-7a80dc8059ea?w=600&q=80"
+                  alt="Couple in nature Wayanad"
                   fill
                   className="object-cover"
                   sizes="25vw"
@@ -401,7 +398,6 @@ export function EventLocationsSection() {
       <div className="container-page">
         <FadeIn>
           <div className="mb-8 text-center">
-            <p className="text-xs font-bold uppercase tracking-widest text-primary mb-2">Where we operate</p>
             <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Events happening near you</h2>
             <p className="mt-2 text-sm text-muted-foreground">Tap your location to get a quick custom quote</p>
           </div>
