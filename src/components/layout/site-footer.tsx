@@ -14,7 +14,6 @@ const footerLinks = [
       { href: "/plan-event", label: "Plan Your Event" },
       { href: "/photographers", label: "Browse Partners" },
       { href: "/packages", label: "Packages" },
-      { href: "/calendar", label: "Availability Calendar" },
     ],
   },
   {
