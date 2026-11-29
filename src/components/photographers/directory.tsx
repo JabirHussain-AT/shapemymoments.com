@@ -297,10 +297,30 @@ export function PhotographerDirectory({
           </div>
 
           {results.length === 0 ? (
-            <EmptyState
-              title="No creative partners found"
-              description="Try changing your function location, category, or search filters."
-            />
+            liveList.length === 0 ? (
+              <div className="rounded-2xl border border-border bg-card p-10 text-center space-y-4">
+                <p className="text-3xl">🎉</p>
+                <h3 className="text-base font-extrabold text-foreground">We&apos;re onboarding partners!</h3>
+                <p className="text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
+                  Our team is personally verifying and onboarding creative partners across South India. Chat with us — we&apos;ll match you with the right photographer, henna artist, or makeup stylist for your event.
+                </p>
+                <a
+                  href={getWhatsAppUrl("Hi ShapeMyMoment! I am looking for a creative partner for my event. Can you help me find the right one?")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex"
+                >
+                  <Button className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2 font-bold">
+                    <MessageCircle className="h-4 w-4" /> Find My Creative Partner
+                  </Button>
+                </a>
+              </div>
+            ) : (
+              <EmptyState
+                title="No creative partners found"
+                description="Try changing your location, category, or search filters."
+              />
+            )
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {results.map((p) => (
