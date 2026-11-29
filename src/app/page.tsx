@@ -4,6 +4,7 @@ import {
   WhatWeDo,
   WhyChooseUs,
   HoneymoonSection,
+  EventLocationsSection,
   FeaturedPackages,
   ReviewsSection,
   FinalCta,
@@ -88,6 +89,7 @@ export default async function HomePage() {
       <WhatWeDo />
       <WhyChooseUs />
       <HoneymoonSection />
+      <EventLocationsSection />
       <FeaturedPackages packages={[...packages]} />
       <ReviewsSection reviews={[...reviews]} />
       <FinalCta />

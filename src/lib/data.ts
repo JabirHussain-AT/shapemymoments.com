@@ -55,6 +55,8 @@ export type DemoCreative = {
   subscriptionPlan?: string;
   profileViews?: number;
   portfolioViews?: number;
+  city?: string;
+  address?: string;
 };
 
 export type DemoPhotographer = DemoCreative;

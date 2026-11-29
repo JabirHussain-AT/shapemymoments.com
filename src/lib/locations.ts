@@ -1,10 +1,6 @@
 export const DISTRICTS = [
   // Wayanad (primary)
-  "Kalpetta",
-  "Sulthan Bathery",
-  "Mananthavady",
-  "Vythiri",
-  "Meenangadi",
+  "Wayanad",
   // Kerala
   "Kozhikode",
   "Kannur",

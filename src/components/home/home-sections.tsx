@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -15,11 +16,14 @@ import {
   Heart,
   MapPin,
   Plane,
+  BadgeCheck,
 } from "lucide-react";
+import { AnimatePresence } from "framer-motion";
 import { FadeIn, HoverLift, StaggerContainer, StaggerItem } from "@/components/animations/motion";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/utils";
 import type { DemoPackage, DemoReview } from "@/lib/data";
+import { QuickEnquiryPopup } from "@/components/home/quick-enquiry-popup";
 
 const steps = [
   {
@@ -94,28 +98,34 @@ export function WhatWeDo() {
 
 const trustPoints = [
   {
-    icon: MessageSquareWarning,
-    title: "No more vendor conflicts",
-    text: "We handle all negotiations, follow-ups and coordination. You never deal with vendor disputes.",
-    color: "bg-rose-500/10 text-rose-600",
-  },
-  {
-    icon: HandCoins,
-    title: "You don't know the real price — we do",
-    text: "Most people overpay because they don't know market rates. We negotiate on your behalf and get you the fair price.",
-    color: "bg-amber-500/10 text-amber-600",
-  },
-  {
     icon: ShieldCheck,
-    title: "Guaranteed quality delivery",
-    text: "Every partner we work with is verified. If something goes wrong, we step in. That's our promise.",
+    title: "Every detail handled for you",
+    text: "From vendor calls to day-of coordination — we manage every moving part so you can be fully present at your own celebration.",
     color: "bg-emerald-500/10 text-emerald-600",
   },
   {
+    icon: HandCoins,
+    title: "Transparent pricing, no surprises",
+    text: "We know the real market rates and negotiate firmly on your behalf. What you see is what you pay — nothing hidden, nothing inflated.",
+    color: "bg-amber-500/10 text-amber-600",
+  },
+  {
+    icon: MessageSquareWarning,
+    title: "We handle conflicts so you don't have to",
+    text: "Last-minute issues and vendor disputes are our problem, not yours. We step in immediately and get things back on track.",
+    color: "bg-rose-500/10 text-rose-600",
+  },
+  {
     icon: Heart,
-    title: "Like a trusted family friend",
-    text: "We work like a brother who knows every vendor in town — honest advice, real connections, zero commissions from vendors.",
+    title: "Memories that last a lifetime",
+    text: "We care deeply about the moment you're creating. Our team brings personal attention, creativity and heart to every celebration.",
     color: "bg-primary/10 text-primary",
+  },
+  {
+    icon: BadgeCheck,
+    title: "We know our partners personally",
+    text: "Every creative in our network is someone we have worked with, observed and trust. We know their strengths, their style and how they perform under pressure — so we match you with exactly the right person, not just whoever is available.",
+    color: "bg-blue-500/10 text-blue-600",
   },
 ];
 
@@ -126,10 +136,10 @@ export function WhyChooseUs() {
         <div className="mb-8 text-center">
           <p className="text-xs font-bold uppercase tracking-widest text-primary mb-1">Why ShapeMyMoment</p>
           <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-            We solve the real problems
+            Your celebration, stress-free
           </h2>
           <p className="mt-2 text-sm text-muted-foreground max-w-md mx-auto">
-            Planning an event is stressful — overpriced vendors, broken promises, last-minute chaos. We fix all of that.
+            Planning an event takes hundreds of hours and endless phone calls. We carry that weight so you don&apos;t have to.
           </p>
         </div>
         <StaggerContainer className="grid gap-4 sm:grid-cols-2">
@@ -185,32 +195,52 @@ export function HoneymoonSection() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-7 flex flex-col sm:flex-row gap-3">
-                <Link href="/plan-event?type=Honeymoon">
-                  <Button className="gap-2 font-bold w-full sm:w-auto">
-                    <Plane className="h-4 w-4" /> Plan My Honeymoon
-                  </Button>
-                </Link>
-                <Link href="/plan-event?type=Couple+Trip">
-                  <Button variant="outline" className="gap-2 font-bold w-full sm:w-auto">
-                    Custom Couple Trip
-                  </Button>
-                </Link>
+              <div className="mt-7">
+                <a
+                  href="https://wa.me/918089909386?text=Hi%20ShapeMyMoment!%20I%27m%20interested%20in%20a%20custom%20honeymoon%20or%20couple%20trip%20package.%20Can%20you%20share%20the%20details%3F"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-700 transition w-full sm:w-auto justify-center sm:justify-start"
+                >
+                  <Plane className="h-4 w-4" /> Enquire on Custom Honeymoon Plans
+                </a>
               </div>
             </div>
 
-            {/* Image collage */}
-            <div className="relative min-h-[260px] lg:min-h-0 bg-muted overflow-hidden">
-              <Image
-                src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80"
-                alt="Couple honeymoon Wayanad"
-                fill
-                className="object-cover"
-                sizes="(max-width:1024px) 100vw, 50vw"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
-              <div className="absolute bottom-4 left-4 rounded-xl bg-black/60 backdrop-blur-md px-3 py-2 text-white text-xs font-bold">
-                🌿 Wayanad · Kerala · South India
+            {/* 3-image collage */}
+            <div className="grid grid-cols-2 grid-rows-2 min-h-[280px] lg:min-h-0">
+              {/* Left — tall, spans both rows */}
+              <div className="relative row-span-2 overflow-hidden">
+                <Image
+                  src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=80"
+                  alt="Misty forest Wayanad"
+                  fill
+                  className="object-cover"
+                  sizes="25vw"
+                />
+              </div>
+              {/* Top right */}
+              <div className="relative overflow-hidden">
+                <Image
+                  src="https://images.unsplash.com/photo-1540541338287-41700207dee6?w=600&q=80"
+                  alt="Private resort pool Wayanad"
+                  fill
+                  className="object-cover"
+                  sizes="25vw"
+                />
+              </div>
+              {/* Bottom right */}
+              <div className="relative overflow-hidden">
+                <Image
+                  src="https://images.unsplash.com/photo-1522771739844-6a9f6a5e62eb?w=600&q=80"
+                  alt="Romantic couple moment"
+                  fill
+                  className="object-cover"
+                  sizes="25vw"
+                />
+                <div className="absolute bottom-2 left-2 right-2 rounded-lg bg-black/60 backdrop-blur-sm px-2 py-1 text-white text-[10px] font-bold text-center">
+                  Wayanad · Kerala
+                </div>
               </div>
             </div>
           </div>
@@ -350,6 +380,60 @@ export function FinalCta() {
           </div>
         </FadeIn>
       </div>
+    </section>
+  );
+}
+
+const ACTIVE_LOCATIONS = [
+  { name: "Wayanad", tag: "Our home base", events: "Weddings, Proposals, Honeymoon Trips" },
+  { name: "Kozhikode", tag: "Growing fast", events: "Weddings, Engagements, Birthdays" },
+  { name: "Kochi", tag: "Available", events: "Corporate, Weddings, Photography" },
+  { name: "Kannur", tag: "Available", events: "Engagements, Birthdays, Henna" },
+  { name: "Thrissur", tag: "Available", events: "Weddings, Makeup, Cake" },
+  { name: "Bengaluru", tag: "Available", events: "Corporate, Birthdays, Photography" },
+];
+
+export function EventLocationsSection() {
+  const [activeLocation, setActiveLocation] = useState<string | null>(null);
+
+  return (
+    <section className="section-padding">
+      <div className="container-page">
+        <FadeIn>
+          <div className="mb-8 text-center">
+            <p className="text-xs font-bold uppercase tracking-widest text-primary mb-2">Where we operate</p>
+            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Events happening near you</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Tap your location to get a quick custom quote</p>
+          </div>
+        </FadeIn>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {ACTIVE_LOCATIONS.map((loc, i) => (
+            <FadeIn key={loc.name} delay={i * 0.05}>
+              <button
+                type="button"
+                onClick={() => setActiveLocation(loc.name)}
+                className="group w-full rounded-2xl border border-border bg-card p-4 text-left hover:border-primary/50 hover:shadow-md transition space-y-1.5"
+              >
+                <div className="flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
+                  <span className="text-sm font-extrabold text-foreground group-hover:text-primary transition">{loc.name}</span>
+                </div>
+                <span className="inline-block rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">{loc.tag}</span>
+                <p className="text-[11px] text-muted-foreground leading-snug">{loc.events}</p>
+              </button>
+            </FadeIn>
+          ))}
+        </div>
+      </div>
+
+      <AnimatePresence>
+        {activeLocation && (
+          <QuickEnquiryPopup
+            initialLocation={activeLocation}
+            onClose={() => setActiveLocation(null)}
+          />
+        )}
+      </AnimatePresence>
     </section>
   );
 }
