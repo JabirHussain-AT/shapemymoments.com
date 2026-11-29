@@ -97,27 +97,27 @@ export function WhatWeDo() {
 
 const trustPoints = [
   {
-    icon: MessageSquareWarning,
-    title: "No more vendor conflicts",
-    text: "We handle all negotiations, follow-ups and coordination. You never deal with vendor disputes.",
-    color: "bg-rose-500/10 text-rose-600",
-  },
-  {
-    icon: HandCoins,
-    title: "You don't know the real price — we do",
-    text: "Most people overpay because they don't know market rates. We negotiate on your behalf and get you the fair price.",
-    color: "bg-amber-500/10 text-amber-600",
-  },
-  {
     icon: ShieldCheck,
-    title: "Guaranteed quality delivery",
-    text: "Every partner we work with is verified. If something goes wrong, we step in. That's our promise.",
+    title: "Every detail handled for you",
+    text: "From vendor calls to day-of coordination — we manage every moving part so you can be fully present at your own celebration.",
     color: "bg-emerald-500/10 text-emerald-600",
   },
   {
+    icon: HandCoins,
+    title: "Transparent pricing, no surprises",
+    text: "We know the real market rates and negotiate firmly on your behalf. What you see is what you pay — nothing hidden, nothing inflated.",
+    color: "bg-amber-500/10 text-amber-600",
+  },
+  {
+    icon: MessageSquareWarning,
+    title: "We handle conflicts so you don't have to",
+    text: "Last-minute issues and vendor disputes are our problem, not yours. We step in immediately and get things back on track.",
+    color: "bg-rose-500/10 text-rose-600",
+  },
+  {
     icon: Heart,
-    title: "Like a trusted family friend",
-    text: "We work like a brother who knows every vendor in town — honest advice, real connections, zero commissions from vendors.",
+    title: "Memories that last a lifetime",
+    text: "We care deeply about the moment you're creating. Our team brings personal attention, creativity and heart to every celebration.",
     color: "bg-primary/10 text-primary",
   },
 ];
@@ -129,10 +129,10 @@ export function WhyChooseUs() {
         <div className="mb-8 text-center">
           <p className="text-xs font-bold uppercase tracking-widest text-primary mb-1">Why ShapeMyMoment</p>
           <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-            We solve the real problems
+            Your celebration, stress-free
           </h2>
           <p className="mt-2 text-sm text-muted-foreground max-w-md mx-auto">
-            Planning an event is stressful — overpriced vendors, broken promises, last-minute chaos. We fix all of that.
+            Planning an event takes hundreds of hours and endless phone calls. We carry that weight so you don&apos;t have to.
           </p>
         </div>
         <StaggerContainer className="grid gap-4 sm:grid-cols-2">
@@ -188,17 +188,15 @@ export function HoneymoonSection() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-7 flex flex-col sm:flex-row gap-3">
-                <Link href="/plan-event?type=Honeymoon">
-                  <Button className="gap-2 font-bold w-full sm:w-auto">
-                    <Plane className="h-4 w-4" /> Plan My Honeymoon
-                  </Button>
-                </Link>
-                <Link href="/plan-event?type=Couple+Trip">
-                  <Button variant="outline" className="gap-2 font-bold w-full sm:w-auto">
-                    Custom Couple Trip
-                  </Button>
-                </Link>
+              <div className="mt-7">
+                <a
+                  href="https://wa.me/918089909386?text=Hi%20ShapeMyMoment!%20I%27m%20interested%20in%20a%20custom%20honeymoon%20or%20couple%20trip%20package.%20Can%20you%20share%20the%20details%3F"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-700 transition w-full sm:w-auto justify-center sm:justify-start"
+                >
+                  <Plane className="h-4 w-4" /> Enquire on Custom Honeymoon Plans
+                </a>
               </div>
             </div>
 
@@ -213,7 +211,7 @@ export function HoneymoonSection() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
               <div className="absolute bottom-4 left-4 rounded-xl bg-black/60 backdrop-blur-md px-3 py-2 text-white text-xs font-bold">
-                🌿 Wayanad · Kerala · South India
+                Wayanad · Kerala · South India
               </div>
             </div>
           </div>

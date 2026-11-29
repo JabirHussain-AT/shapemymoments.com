@@ -329,12 +329,17 @@ export function QuickEnquiryPopup({
 
         {/* Footer nav */}
         <div className="flex items-center justify-between gap-2 border-t border-border px-5 py-4">
-          <button
-            onClick={onClose}
-            className="text-xs font-semibold text-muted-foreground hover:text-foreground transition"
-          >
-            Dismiss
-          </button>
+          {/* Hide Dismiss on step 0 until a location is selected */}
+          {(step > 0 || !!form.location) ? (
+            <button
+              onClick={onClose}
+              className="text-xs font-semibold text-muted-foreground hover:text-foreground transition"
+            >
+              Dismiss
+            </button>
+          ) : (
+            <span className="text-[11px] text-muted-foreground">Select a location to continue</span>
+          )}
           {step < TOTAL - 1 && (
             <button
               type="button"
