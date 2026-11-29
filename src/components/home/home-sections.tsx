@@ -200,18 +200,40 @@ export function HoneymoonSection() {
               </div>
             </div>
 
-            {/* Image collage */}
-            <div className="relative min-h-[260px] lg:min-h-0 bg-muted overflow-hidden">
-              <Image
-                src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80"
-                alt="Couple honeymoon Wayanad"
-                fill
-                className="object-cover"
-                sizes="(max-width:1024px) 100vw, 50vw"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
-              <div className="absolute bottom-4 left-4 rounded-xl bg-black/60 backdrop-blur-md px-3 py-2 text-white text-xs font-bold">
-                Wayanad · Kerala · South India
+            {/* 3-image collage */}
+            <div className="grid grid-cols-2 grid-rows-2 min-h-[280px] lg:min-h-0">
+              {/* Left — tall, spans both rows */}
+              <div className="relative row-span-2 overflow-hidden">
+                <Image
+                  src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=80"
+                  alt="Misty forest Wayanad"
+                  fill
+                  className="object-cover"
+                  sizes="25vw"
+                />
+              </div>
+              {/* Top right */}
+              <div className="relative overflow-hidden">
+                <Image
+                  src="https://images.unsplash.com/photo-1540541338287-41700207dee6?w=600&q=80"
+                  alt="Private resort pool Wayanad"
+                  fill
+                  className="object-cover"
+                  sizes="25vw"
+                />
+              </div>
+              {/* Bottom right */}
+              <div className="relative overflow-hidden">
+                <Image
+                  src="https://images.unsplash.com/photo-1522771739844-6a9f6a5e62eb?w=600&q=80"
+                  alt="Romantic couple moment"
+                  fill
+                  className="object-cover"
+                  sizes="25vw"
+                />
+                <div className="absolute bottom-2 left-2 right-2 rounded-lg bg-black/60 backdrop-blur-sm px-2 py-1 text-white text-[10px] font-bold text-center">
+                  Wayanad · Kerala
+                </div>
               </div>
             </div>
           </div>
