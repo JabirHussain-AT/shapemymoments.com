@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { Photographer } from "@/models";
 import { photographerFilterSchema } from "@/lib/validations";
-import { handleApiError, ok } from "@/lib/api";
+import { created, handleApiError, ok } from "@/lib/api";
 
 export async function GET(request: NextRequest) {
   try {
@@ -56,6 +56,60 @@ export async function GET(request: NextRequest) {
         limit: filters.limit,
       });
     }
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const { name, phone, category, location, bio, yearsOfExperience, startingPrice, hourlyRate, subscriptionPlan, status, featured } = body;
+
+    if (!name || !location) {
+      return ok({ success: false, error: "Name and location are required" });
+    }
+
+    const slug = name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "") +
+      "-" +
+      Date.now().toString(36);
+
+    await connectDB();
+    const doc = await Photographer.create({
+      name,
+      slug,
+      phone: phone || "",
+      category: category || "Photographers",
+      location,
+      bio: bio || "",
+      yearsOfExperience: Number(yearsOfExperience) || 0,
+      startingPrice: Number(startingPrice) || 0,
+      hourlyRate: Number(hourlyRate) || 0,
+      subscriptionPlan: subscriptionPlan || "FREE",
+      status: status || "APPROVED",
+      featured: Boolean(featured),
+      profilePhoto: "",
+      coverImage: "",
+      experience: "",
+      specializations: [],
+      eventTypes: [],
+      portfolio: [],
+      languages: ["Malayalam"],
+      serviceLocations: [location],
+      availability: "available",
+      packages: [],
+      rating: 0,
+      reviewCount: 0,
+      socialLinks: {},
+      verified: false,
+      profileViews: 0,
+      portfolioViews: 0,
+    });
+
+    return created({ id: String(doc._id), slug: doc.slug }, "Partner profile created");
   } catch (error) {
     return handleApiError(error);
   }
