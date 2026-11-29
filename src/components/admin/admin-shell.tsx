@@ -15,6 +15,7 @@ import {
   FileText,
   LogOut,
   Inbox,
+  MessageSquare,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -25,9 +26,10 @@ import { toast } from "sonner";
 const adminNav = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/event-requests", label: "Event Requests", icon: CalendarDays },
+  { href: "/admin/contact", label: "Contact Leads", icon: MessageSquare },
+  { href: "/admin/photographer-leads", label: "Partner Leads", icon: Inbox },
   { href: "/admin/packages", label: "Packages", icon: Package },
   { href: "/admin/photographers", label: "Creatives & Partners", icon: Users },
-  { href: "/admin/photographer-leads", label: "Partner Leads", icon: Inbox },
   { href: "/admin/reviews", label: "Reviews", icon: Star },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/subscriptions", label: "Subscriptions", icon: CreditCard },

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Mail, MapPin, MessageCircle, Phone, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea, Label, FieldError } from "@/components/ui/input";
@@ -46,6 +46,30 @@ export function ContactForm() {
   };
 
   return (
+    <div className="space-y-6">
+      {/* WhatsApp quick-action strip */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/8 px-5 py-4">
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
+            <Zap className="h-4 w-4" />
+          </span>
+          <div>
+            <p className="text-sm font-extrabold text-foreground">Fastest response? WhatsApp us</p>
+            <p className="text-xs text-muted-foreground">We reply in minutes during working hours</p>
+          </div>
+        </div>
+        <a
+          href={getWhatsAppUrl("Hi ShapeMyMoment! I have an enquiry and would like to chat.")}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="shrink-0"
+        >
+          <Button className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2 font-bold text-xs">
+            <MessageCircle className="h-4 w-4" /> Chat on WhatsApp
+          </Button>
+        </a>
+      </div>
+
     <div className="grid gap-10 lg:grid-cols-[1fr_0.9fr]">
       <form
         onSubmit={submit}
@@ -148,6 +172,7 @@ export function ContactForm() {
           </div>
         </div>
       </div>
+    </div>
     </div>
   );
 }

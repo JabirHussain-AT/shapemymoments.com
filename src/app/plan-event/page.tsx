@@ -6,13 +6,30 @@ import { absoluteUrl } from "@/lib/utils";
 import { PlanEventAtmosphere } from "@/components/forms/plan-event-atmosphere";
 
 export const metadata: Metadata = {
-  title: "Plan Your Event",
+  title: "Plan Your Wedding or Event — Free Custom Quote | ShapeMyMoment",
   description:
-    "Tell ShapeMyMoment what you're celebrating. We'll create a customized event plan and quotation.",
+    "Tell us your vision, budget and date — ShapeMyMoment plans, negotiates and executes your wedding, engagement, birthday or any event across South India. Get a free custom quote. Guaranteed results.",
+  keywords: [
+    "plan wedding South India",
+    "event planning quote Kerala",
+    "free event planning consultation Kerala",
+    "wedding planning enquiry Kerala",
+    "plan engagement ceremony Kerala",
+    "plan birthday surprise Kerala",
+    "book photographer Kerala",
+    "book mehndi artist Kerala",
+    "book videographer event Kerala",
+    "book makeup artist event Kerala",
+    "event planning request South India",
+    "event vendor booking Kerala",
+    "wedding decor booking Kerala",
+  ],
   alternates: { canonical: absoluteUrl("/plan-event") },
   openGraph: {
-    title: "Plan Your Event | ShapeMyMoment",
-    description: "Custom event planning from idea to celebration.",
+    title: "Plan Your Wedding or Event | Free Quote | ShapeMyMoment",
+    description:
+      "Tell us what you're celebrating. We'll handle the planning, negotiation and execution. Free custom quote — weddings, engagements, birthdays & more across South India.",
+    images: [{ url: absoluteUrl("/opengraph-image"), width: 1200, height: 630 }],
   },
 };
 

@@ -299,9 +299,11 @@ export function FeaturedPhotographers({
                   <div className="p-4">
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="font-semibold">{p.name}</h3>
-                      <span className="text-sm font-medium text-primary">
-                        ★ {p.rating}
-                      </span>
+                      {Number(p.reviewCount) > 0 && (
+                        <span className="text-sm font-medium text-primary">
+                          ★ {p.rating.toFixed(1)}
+                        </span>
+                      )}
                     </div>
                     <p className="mt-1 text-sm text-muted-foreground">{p.location}</p>
                     <p className="mt-2 text-sm font-medium">

@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button";
 import { absoluteUrl } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "About Us",
+  title: "About ShapeMyMoment — Made with Love in Kerala",
   description:
-    "ShapeMyMoment exists because people spend too much time worrying about events instead of enjoying them. Mission: make celebrations effortless.",
+    "ShapeMyMoment is South India's growing event management platform, made with love in Kerala. We plan, negotiate and execute weddings, engagements and all celebrations. Mission: make every moment effortless.",
   alternates: { canonical: absoluteUrl("/about") },
 };
 
@@ -59,10 +59,19 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <div className="mt-12">
+        <div className="mt-12 flex flex-wrap items-center gap-4">
           <Link href="/plan-event">
             <Button size="lg">Plan My Event</Button>
           </Link>
+          <Link href="/calendar">
+            <Button size="lg" variant="outline">View Calendar</Button>
+          </Link>
+        </div>
+
+        <div className="mt-10 inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-muted-foreground">
+          <span>🇮🇳</span>
+          <span>Made with love in Kerala</span>
+          <span className="text-primary">❤️</span>
         </div>
       </div>
     </div>

@@ -477,6 +477,39 @@ export async function getLivePhotographerLeadsFromDb() {
   return [];
 }
 
+export type ContactLead = {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  message: string;
+  status: string;
+  createdAt: string;
+};
+
+export async function getLiveContactLeadsFromDb(): Promise<ContactLead[]> {
+  try {
+    const { connectDB } = await import("@/lib/mongodb");
+    const { ContactMessage } = await import("@/models");
+    await connectDB();
+    const docs = await ContactMessage.find().sort({ createdAt: -1 }).limit(200).lean();
+    if (docs && docs.length > 0) {
+      return docs.map((m: Record<string, unknown>) => ({
+        id: String(m._id),
+        name: String(m.name || ""),
+        email: String(m.email || ""),
+        phone: m.phone ? String(m.phone) : undefined,
+        message: String(m.message || ""),
+        status: String(m.status || "NEW"),
+        createdAt: m.createdAt ? new Date(m.createdAt as string | number | Date).toISOString() : new Date().toISOString(),
+      }));
+    }
+  } catch (err) {
+    console.warn("MongoDB query error in getLiveContactLeadsFromDb:", err);
+  }
+  return [];
+}
+
 export async function getLiveReviewsFromDb(): Promise<DemoReview[]> {
   try {
     const { connectDB } = await import("@/lib/mongodb");
