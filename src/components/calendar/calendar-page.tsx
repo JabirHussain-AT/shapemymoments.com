@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -21,16 +21,24 @@ const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 
 type DayStatus = "available" | "booked" | "limited" | "today";
 
-function getDayStatus(date: Date): DayStatus {
+function toDateKey(date: Date): string {
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+}
+
+function getDayStatus(
+  date: Date,
+  bookedSet: Set<string>,
+  limitedSet: Set<string>
+): DayStatus {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const d = new Date(date);
   d.setHours(0, 0, 0, 0);
   if (d.getTime() === today.getTime()) return "today";
-  if (d < today) return "booked"; // past dates shown as unavailable
-  // Simple demo logic: weekends show as limited, rest available
-  const day = d.getDay();
-  if (day === 5 || day === 6) return "limited"; // Friday & Saturday
+  if (d < today) return "booked";
+  const key = toDateKey(d);
+  if (bookedSet.has(key)) return "booked";
+  if (limitedSet.has(key)) return "limited";
   return "available";
 }
 
@@ -50,6 +58,33 @@ export function CalendarPageClient() {
   const [month, setMonth] = useState(now.getMonth());
   const [copied, setCopied] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [bookedSet, setBookedSet] = useState<Set<string>>(new Set());
+  const [limitedSet, setLimitedSet] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    fetch("/api/event-requests")
+      .then((r) => r.json())
+      .then((json) => {
+        const booked = new Set<string>();
+        const limited = new Set<string>();
+        const items: Array<{ eventDate?: string; status?: string }> =
+          Array.isArray(json.data) ? json.data : [];
+        for (const item of items) {
+          if (!item.eventDate) continue;
+          const d = new Date(item.eventDate);
+          const key = toDateKey(d);
+          const s = (item.status || "").toUpperCase();
+          if (s === "CONFIRMED" || s === "COMPLETED") {
+            booked.add(key);
+          } else if (s === "NEW" || s === "QUOTED" || s === "PENDING") {
+            limited.add(key);
+          }
+        }
+        setBookedSet(booked);
+        setLimitedSet(limited);
+      })
+      .catch(() => {/* silently ignore if API unavailable */});
+  }, []);
 
   const days = buildCalendar(year, month);
 
@@ -191,7 +226,7 @@ export function CalendarPageClient() {
           <div className="grid grid-cols-7 p-3 gap-1">
             {days.map((date, i) => {
               if (!date) return <div key={`empty-${i}`} />;
-              const status = getDayStatus(date);
+              const status = getDayStatus(date, bookedSet, limitedSet);
               const isSelected = selectedDate?.toDateString() === date.toDateString();
               const isPast = status === "booked" && date < new Date();
               return (

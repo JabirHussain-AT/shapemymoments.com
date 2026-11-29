@@ -26,10 +26,34 @@ function getCategoryBadge(category: string) {
   return <Badge className="bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30 gap-1 font-bold">📷 Photographer</Badge>;
 }
 
+const BLANK_PARTNER: Omit<DemoCreative, "id"> = {
+  name: "",
+  phone: "",
+  category: "Photographers",
+  location: "",
+  bio: "",
+  yearsOfExperience: 0,
+  startingPrice: 0,
+  hourlyRate: 0,
+  subscriptionPlan: "FREE",
+  status: "APPROVED",
+  featured: false,
+  rating: 0,
+  reviewCount: 0,
+  slug: "",
+  profilePhoto: "",
+  specializations: [],
+  eventTypes: [],
+  serviceLocations: [],
+  verified: false,
+};
+
 export function AdminPhotographersClient({ creatives: initial }: { creatives: DemoCreative[] }) {
   const router = useRouter();
   const [creatives, setCreatives] = useState(initial);
   const [editingCreative, setEditingCreative] = useState<DemoCreative | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [newPartner, setNewPartner] = useState<Omit<DemoCreative, "id">>(BLANK_PARTNER);
   const [loading, setLoading] = useState(false);
 
   const handleToggleFeature = async (p: DemoCreative) => {
@@ -105,8 +129,41 @@ export function AdminPhotographersClient({ creatives: initial }: { creatives: De
     }
   };
 
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPartner.name || !newPartner.location) {
+      toast.error("Name and location are required");
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await fetch("/api/photographers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newPartner),
+      });
+      const json = await res.json();
+      if (!json.success) throw new Error(json.error || "Failed to create partner");
+      toast.success("Partner profile created successfully!");
+      setCreating(false);
+      setNewPartner(BLANK_PARTNER);
+      router.refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to create partner");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <>
+      {/* Create New Partner button */}
+      <div className="mb-4 flex justify-end">
+        <Button size="sm" onClick={() => { setCreating(true); setNewPartner(BLANK_PARTNER); }}>
+          + Add New Partner
+        </Button>
+      </div>
+
       <div className="overflow-x-auto rounded-2xl border border-border bg-card">
         {creatives.length === 0 ? (
           <div className="p-12 text-center text-sm text-muted-foreground">
@@ -187,6 +244,173 @@ export function AdminPhotographersClient({ creatives: initial }: { creatives: De
           </table>
         )}
       </div>
+
+      {/* Create New Partner Modal */}
+      {creating && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
+          <div className="w-full max-w-lg rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4 my-8 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <h2 className="text-lg font-bold">Add New Partner Profile</h2>
+              <button
+                onClick={() => setCreating(false)}
+                className="text-xs font-bold text-muted-foreground hover:text-foreground"
+              >
+                ✕ Close
+              </button>
+            </div>
+
+            <form onSubmit={handleCreate} className="space-y-4 text-xs">
+              <div>
+                <Label className="font-bold">Partner / Business Name *</Label>
+                <Input
+                  className="text-xs mt-1"
+                  placeholder="e.g. Riya Photography Studio"
+                  value={newPartner.name}
+                  onChange={(e) => setNewPartner({ ...newPartner, name: e.target.value })}
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="font-bold">Contact Phone Number</Label>
+                  <Input
+                    className="text-xs mt-1 font-mono"
+                    placeholder="+91 9876543210"
+                    value={newPartner.phone || ""}
+                    onChange={(e) => setNewPartner({ ...newPartner, phone: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label className="font-bold">Category *</Label>
+                  <select
+                    className="w-full h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold mt-1"
+                    value={newPartner.category}
+                    onChange={(e) => setNewPartner({ ...newPartner, category: e.target.value })}
+                  >
+                    <option value="Photographers">Photographers</option>
+                    <option value="Henna Artists">Henna Artists</option>
+                    <option value="Makeup Artists">Makeup Artists</option>
+                    <option value="Hamper Makers">Hamper Makers</option>
+                    <option value="Cake Bakers">Cake Bakers</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="font-bold">Location (City / District) *</Label>
+                  <Input
+                    className="text-xs mt-1"
+                    placeholder="e.g. Kalpetta, Wayanad"
+                    value={newPartner.location}
+                    onChange={(e) => setNewPartner({ ...newPartner, location: e.target.value })}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label className="font-bold">Years of Experience</Label>
+                  <Input
+                    type="number"
+                    min={0}
+                    className="text-xs mt-1"
+                    value={newPartner.yearsOfExperience}
+                    onChange={(e) => setNewPartner({ ...newPartner, yearsOfExperience: Number(e.target.value) })}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <Label className="font-bold">Bio &amp; Description</Label>
+                <Textarea
+                  rows={3}
+                  className="text-xs mt-1"
+                  placeholder="Describe the partner's style, specialties and background..."
+                  value={newPartner.bio}
+                  onChange={(e) => setNewPartner({ ...newPartner, bio: e.target.value })}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="font-bold">Starting Full Day Rate (₹)</Label>
+                  <Input
+                    type="number"
+                    min={0}
+                    className="text-xs mt-1"
+                    value={newPartner.startingPrice}
+                    onChange={(e) => setNewPartner({ ...newPartner, startingPrice: Number(e.target.value) })}
+                  />
+                </div>
+                <div>
+                  <Label className="font-bold">Hourly Rate (₹)</Label>
+                  <Input
+                    type="number"
+                    min={0}
+                    className="text-xs mt-1"
+                    value={newPartner.hourlyRate}
+                    onChange={(e) => setNewPartner({ ...newPartner, hourlyRate: Number(e.target.value) })}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="font-bold">Subscription Plan</Label>
+                  <select
+                    className="w-full h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold mt-1"
+                    value={newPartner.subscriptionPlan}
+                    onChange={(e) => setNewPartner({ ...newPartner, subscriptionPlan: e.target.value })}
+                  >
+                    <option value="FREE">FREE</option>
+                    <option value="PRO">PRO</option>
+                    <option value="PREMIUM">PREMIUM</option>
+                  </select>
+                </div>
+                <div>
+                  <Label className="font-bold">Approval Status</Label>
+                  <select
+                    className="w-full h-10 rounded-xl border border-border bg-background px-3 text-xs font-semibold mt-1"
+                    value={newPartner.status}
+                    onChange={(e) => setNewPartner({ ...newPartner, status: e.target.value })}
+                  >
+                    <option value="APPROVED">APPROVED</option>
+                    <option value="PENDING">PENDING</option>
+                    <option value="SUSPENDED">SUSPENDED</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 pt-2">
+                <input
+                  type="checkbox"
+                  id="new-featured-check"
+                  checked={newPartner.featured}
+                  onChange={(e) => setNewPartner({ ...newPartner, featured: e.target.checked })}
+                  className="rounded border-border h-4 w-4"
+                />
+                <Label htmlFor="new-featured-check" className="font-bold cursor-pointer">
+                  Feature on Homepage Showcase
+                </Label>
+              </div>
+
+              <div className="flex justify-end gap-2 border-t border-border pt-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCreating(false)}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" size="sm" disabled={loading}>
+                  {loading ? "Creating..." : "Create Partner Profile"}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Edit Partner Modal */}
       {editingCreative && (

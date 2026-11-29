@@ -78,11 +78,17 @@ export function SiteFooter() {
             Support: <a href="mailto:help@shapemymoment.com" className="text-white hover:underline">help@shapemymoment.com</a>
           </p>
           <div className="mt-6 flex items-center gap-3">
-            {[Instagram, Facebook, Youtube].map((Icon, i) => (
+            {[
+              { Icon: Instagram, href: "https://www.instagram.com/shapemymoment", label: "Instagram" },
+              { Icon: Facebook, href: "https://www.facebook.com/shapemymoment", label: "Facebook" },
+              { Icon: Youtube, href: "https://www.youtube.com/@shapemymoment", label: "YouTube" },
+            ].map(({ Icon, href, label }) => (
               <a
-                key={i}
-                href="#"
-                aria-label="Social link"
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white/70 transition hover:border-white/40 hover:text-white"
               >
                 <Icon className="h-4 w-4" />

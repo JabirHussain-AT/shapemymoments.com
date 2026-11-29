@@ -182,8 +182,7 @@ export const metadata: Metadata = {
     canonical: absoluteUrl("/"),
   },
   verification: {
-    // Add your Google Search Console verification token here once you have it
-    // google: "your-google-site-verification-token",
+    google: "QPkKcOdtq79vUrxNLEZAHrk9igq49u6VHHqM5hKZxzo",
   },
 };
 
