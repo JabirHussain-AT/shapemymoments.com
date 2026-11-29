@@ -64,8 +64,13 @@ export function LocationPopup() {
           message: `Landing page quick enquiry. Event: ${eventType || "not specified"}.`,
         }),
       });
-      toast.success("We received your enquiry! We will get back to you within 10 minutes (8 AM – 10 PM IST).", { duration: 7000 });
     } catch { /* non-fatal */ }
+    // Open WhatsApp with pre-filled details
+    const msg = encodeURIComponent(
+      `Hi ShapeMyMoment! I want to plan ${eventType ? `a ${eventType}` : "an event"} in ${location}.\nName: ${name || "—"}, Phone: ${phone}`
+    );
+    window.open(`https://wa.me/918089909386?text=${msg}`, "_blank");
+    toast.success("Saved! We will get back to you within 10 minutes (8 AM – 10 PM IST).", { duration: 6000 });
     setVisible(false);
     setSubmitting(false);
   };
@@ -223,9 +228,9 @@ export function LocationPopup() {
                       type="button"
                       disabled={submitting || !phone}
                       onClick={finishWithLead}
-                      className="w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white hover:bg-primary/90 transition disabled:opacity-50 flex items-center justify-center gap-2"
+                      className="w-full rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-700 transition disabled:opacity-50 flex items-center justify-center gap-2"
                     >
-                      {submitting ? "Saving…" : "Yes, get in touch"} <ChevronRight className="h-4 w-4" />
+                      {submitting ? "Saving…" : "Save & Chat on WhatsApp"} <ChevronRight className="h-4 w-4" />
                     </button>
                     <button
                       onClick={() => setVisible(false)}
