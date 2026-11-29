@@ -76,6 +76,7 @@ export function PlanEventWizard() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confetti, setConfetti] = useState(false);
   const [recording, setRecording] = useState(false);
+  const [micLang, setMicLang] = useState("ml-IN");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const recognitionRef = useRef<any>(null);
   const [form, setForm] = useState<FormState>(() => ({
@@ -116,7 +117,7 @@ export function PlanEventWizard() {
     }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const sr: any = new SR();
-    sr.lang = "en-IN";
+    sr.lang = micLang;
     sr.interimResults = false;
     sr.continuous = true;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -414,26 +415,42 @@ export function PlanEventWizard() {
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <Label htmlFor="vision">Tell us what you have in mind</Label>
-                    <button
-                      type="button"
-                      onClick={toggleMic}
-                      title={recording ? "Stop recording" : "Speak your vision"}
-                      className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
-                        recording
-                          ? "animate-pulse bg-red-100 text-red-600 ring-2 ring-red-400"
-                          : "bg-primary/10 text-primary hover:bg-primary/20"
-                      }`}
-                    >
-                      {recording ? (
-                        <><MicOff className="h-3.5 w-3.5" /> Stop</>
-                      ) : (
-                        <><Mic className="h-3.5 w-3.5" /> Speak</>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {!recording && (
+                        <select
+                          value={micLang}
+                          onChange={(e) => setMicLang(e.target.value)}
+                          className="rounded-lg border border-border bg-background px-2 py-1 text-[11px] font-semibold text-foreground"
+                        >
+                          <option value="ml-IN">മലയാളം</option>
+                          <option value="en-IN">English</option>
+                          <option value="kn-IN">ಕನ್ನಡ</option>
+                          <option value="ta-IN">தமிழ்</option>
+                        </select>
                       )}
-                    </button>
+                      <button
+                        type="button"
+                        onClick={toggleMic}
+                        title={recording ? "Stop recording" : "Speak your vision"}
+                        className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                          recording
+                            ? "animate-pulse bg-red-100 text-red-600 ring-2 ring-red-400"
+                            : "bg-primary/10 text-primary hover:bg-primary/20"
+                        }`}
+                      >
+                        {recording ? (
+                          <><MicOff className="h-3.5 w-3.5" /> Stop</>
+                        ) : (
+                          <><Mic className="h-3.5 w-3.5" /> Speak</>
+                        )}
+                      </button>
+                    </div>
                   </div>
                   {recording && (
                     <p className="mt-1 text-[11px] font-semibold text-red-500 animate-pulse">
-                      🎙 Listening… speak your vision clearly
+                      🎙 Listening… speak clearly in {
+                        { "ml-IN": "Malayalam", "en-IN": "English", "kn-IN": "Kannada", "ta-IN": "Tamil" }[micLang]
+                      }
                     </p>
                   )}
                   <Textarea
