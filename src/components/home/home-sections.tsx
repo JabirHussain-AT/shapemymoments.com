@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -16,10 +17,12 @@ import {
   MapPin,
   Plane,
 } from "lucide-react";
+import { AnimatePresence } from "framer-motion";
 import { FadeIn, HoverLift, StaggerContainer, StaggerItem } from "@/components/animations/motion";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/utils";
 import type { DemoPackage, DemoReview } from "@/lib/data";
+import { QuickEnquiryPopup } from "@/components/home/quick-enquiry-popup";
 
 const steps = [
   {
@@ -350,6 +353,60 @@ export function FinalCta() {
           </div>
         </FadeIn>
       </div>
+    </section>
+  );
+}
+
+const ACTIVE_LOCATIONS = [
+  { name: "Wayanad", tag: "Our home base", events: "Weddings, Proposals, Honeymoon Trips" },
+  { name: "Kozhikode", tag: "Growing fast", events: "Weddings, Engagements, Birthdays" },
+  { name: "Kochi", tag: "Available", events: "Corporate, Weddings, Photography" },
+  { name: "Kannur", tag: "Available", events: "Engagements, Birthdays, Henna" },
+  { name: "Thrissur", tag: "Available", events: "Weddings, Makeup, Cake" },
+  { name: "Bengaluru", tag: "Available", events: "Corporate, Birthdays, Photography" },
+];
+
+export function EventLocationsSection() {
+  const [activeLocation, setActiveLocation] = useState<string | null>(null);
+
+  return (
+    <section className="section-padding">
+      <div className="container-page">
+        <FadeIn>
+          <div className="mb-8 text-center">
+            <p className="text-xs font-bold uppercase tracking-widest text-primary mb-2">Where we operate</p>
+            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Events happening near you</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Tap your location to get a quick custom quote</p>
+          </div>
+        </FadeIn>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {ACTIVE_LOCATIONS.map((loc, i) => (
+            <FadeIn key={loc.name} delay={i * 0.05}>
+              <button
+                type="button"
+                onClick={() => setActiveLocation(loc.name)}
+                className="group w-full rounded-2xl border border-border bg-card p-4 text-left hover:border-primary/50 hover:shadow-md transition space-y-1.5"
+              >
+                <div className="flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
+                  <span className="text-sm font-extrabold text-foreground group-hover:text-primary transition">{loc.name}</span>
+                </div>
+                <span className="inline-block rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">{loc.tag}</span>
+                <p className="text-[11px] text-muted-foreground leading-snug">{loc.events}</p>
+              </button>
+            </FadeIn>
+          ))}
+        </div>
+      </div>
+
+      <AnimatePresence>
+        {activeLocation && (
+          <QuickEnquiryPopup
+            initialLocation={activeLocation}
+            onClose={() => setActiveLocation(null)}
+          />
+        )}
+      </AnimatePresence>
     </section>
   );
 }
