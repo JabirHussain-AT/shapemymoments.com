@@ -16,6 +16,7 @@ import {
   Heart,
   MapPin,
   Plane,
+  BadgeCheck,
 } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import { FadeIn, HoverLift, StaggerContainer, StaggerItem } from "@/components/animations/motion";
@@ -119,6 +120,12 @@ const trustPoints = [
     title: "Memories that last a lifetime",
     text: "We care deeply about the moment you're creating. Our team brings personal attention, creativity and heart to every celebration.",
     color: "bg-primary/10 text-primary",
+  },
+  {
+    icon: BadgeCheck,
+    title: "We know our partners personally",
+    text: "Every creative in our network is someone we have worked with, observed and trust. We know their strengths, their style and how they perform under pressure — so we match you with exactly the right person, not just whoever is available.",
+    color: "bg-blue-500/10 text-blue-600",
   },
 ];
 
