@@ -2,17 +2,15 @@ import type { Metadata } from "next";
 import { HeroSection } from "@/components/hero/hero-section";
 import {
   WhatWeDo,
-  EventTypesGrid,
+  WhyChooseUs,
+  HoneymoonSection,
   FeaturedPackages,
   ReviewsSection,
   FinalCta,
 } from "@/components/home/home-sections";
-import { CreativeShowcase } from "@/components/home/creative-showcase";
 import {
-  getDemoEventTypes,
   getLivePackagesFromDb,
   getLiveReviewsFromDb,
-  getLiveCreativesFromDb,
 } from "@/lib/data";
 import { absoluteUrl } from "@/lib/utils";
 
@@ -81,17 +79,15 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function HomePage() {
-  const eventTypes = getDemoEventTypes();
   const packages = await getLivePackagesFromDb();
-  const creatives = await getLiveCreativesFromDb();
   const reviews = await getLiveReviewsFromDb();
 
   return (
     <>
       <HeroSection />
-      <CreativeShowcase creatives={[...creatives]} />
       <WhatWeDo />
-      <EventTypesGrid types={[...eventTypes]} />
+      <WhyChooseUs />
+      <HoneymoonSection />
       <FeaturedPackages packages={[...packages]} />
       <ReviewsSection reviews={[...reviews]} />
       <FinalCta />

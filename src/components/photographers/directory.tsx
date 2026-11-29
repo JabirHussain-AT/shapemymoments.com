@@ -35,9 +35,9 @@ function getCategoryBadge(category: string) {
   return <Badge className="bg-blue-600 text-white font-bold text-[10px] px-2 py-0.5">📷 Photographer</Badge>;
 }
 
-export function PhotographerDirectory({ initial }: { initial: DemoPhotographer[] }) {
+export function PhotographerDirectory({ initial, initialCategory = "all" }: { initial: DemoPhotographer[]; initialCategory?: string }) {
   const [liveList, setLiveList] = useState<DemoPhotographer[]>(initial);
-  const [category, setCategory] = useState("all");
+  const [category, setCategory] = useState(initialCategory);
   const [q, setQ] = useState("");
   const [location, setLocation] = useState("");
   const [eventType, setEventType] = useState("");

@@ -50,25 +50,36 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export default async function PhotographersPage() {
-  const photographers = await getLiveCreativesFromDb();
+const CATEGORY_PARAM_MAP: Record<string, string> = {
+  photographers: "photo",
+  henna: "henna",
+  makeup: "makeup",
+  hampers: "hamper",
+  cakes: "cake",
+};
+
+export default async function ExplorePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>;
+}) {
+  const { category } = await searchParams;
+  const initialCategory = CATEGORY_PARAM_MAP[category?.toLowerCase() ?? ""] ?? "all";
+  const partners = await getLiveCreativesFromDb();
 
   return (
-    <div className="section-padding pt-10">
+    <div className="pt-6 pb-16">
       <div className="container-page">
-        <div className="mb-10 max-w-2xl">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-            Photographer marketplace
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Find the perfect photographer
+        <div className="mb-8">
+          <p className="mb-1 text-xs font-bold uppercase tracking-widest text-primary">Explore</p>
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+            Find your creative partner
           </h1>
-          <p className="mt-3 text-muted-foreground">
-            Browse portfolios, compare packages and request the right creative —
-            or let ShapeMyMoment include photography in your full event plan.
+          <p className="mt-1.5 text-sm text-muted-foreground max-w-xl">
+            Verified photographers, henna artists, makeup specialists, hamper makers and cake bakers across South India — browse, enquire and book.
           </p>
         </div>
-        <PhotographerDirectory initial={[...photographers]} />
+        <PhotographerDirectory initial={[...partners]} initialCategory={initialCategory} />
       </div>
     </div>
   );

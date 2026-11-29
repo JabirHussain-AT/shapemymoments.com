@@ -30,10 +30,10 @@ const collage = [
 ];
 
 const CATEGORY_PILLS = [
-  { label: "Photographers", icon: Camera, href: "#creatives-section" },
-  { label: "Hampers", icon: Gift, href: "#creatives-section" },
-  { label: "Henna Designers", icon: Sparkles, href: "#creatives-section" },
-  { label: "Makeup Artists", icon: Palette, href: "#creatives-section" },
+  { label: "Photographers", icon: Camera, href: "/photographers?category=photographers" },
+  { label: "Hampers", icon: Gift, href: "/photographers?category=hampers" },
+  { label: "Henna Artists", icon: Sparkles, href: "/photographers?category=henna" },
+  { label: "Makeup Artists", icon: Palette, href: "/photographers?category=makeup" },
 ];
 
 export function HeroSection() {
@@ -89,14 +89,14 @@ export function HeroSection() {
             className="mt-6 flex flex-wrap gap-2.5 text-xs font-semibold"
           >
             {CATEGORY_PILLS.map((cat) => (
-              <a
+              <Link
                 key={cat.label}
                 href={cat.href}
-                className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-foreground shadow-2xs transition hover:border-primary hover:bg-primary/10 hover:text-primary"
+                className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-foreground shadow-2xs transition hover:border-primary hover:bg-primary/10 hover:text-primary text-xs font-semibold"
               >
                 <cat.icon className="h-4 w-4 text-primary shrink-0" />
                 <span>{cat.label}</span>
-              </a>
+              </Link>
             ))}
           </motion.div>
 
@@ -113,12 +113,12 @@ export function HeroSection() {
               </Button>
             </Link>
 
-            <a href="#creatives-section" className="w-full sm:w-auto">
+            <Link href="/photographers" className="w-full sm:w-auto">
               <Button size="lg" variant="outline" className="w-full sm:w-auto font-bold gap-2">
-                Browse Partners
+                Explore Partners
                 <ArrowRight className="h-4 w-4" />
               </Button>
-            </a>
+            </Link>
           </motion.div>
 
           <div className="mt-10 flex flex-wrap gap-6 text-sm text-muted-foreground">
