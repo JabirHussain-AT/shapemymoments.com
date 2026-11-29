@@ -3,7 +3,6 @@ import { HeroSection } from "@/components/hero/hero-section";
 import {
   WhatWeDo,
   EventTypesGrid,
-  TrustSection,
   FeaturedPackages,
   ReviewsSection,
   FinalCta,
@@ -16,8 +15,6 @@ import {
   getLiveCreativesFromDb,
 } from "@/lib/data";
 import { absoluteUrl } from "@/lib/utils";
-
-import { HiringSection } from "@/components/home/hiring-section";
 
 export const metadata: Metadata = {
   title: "ShapeMyMoment — Wedding, Event, Photography & All Celebrations South India",
@@ -94,23 +91,9 @@ export default async function HomePage() {
       <HeroSection />
       <CreativeShowcase creatives={[...creatives]} />
       <WhatWeDo />
-      <section className="pb-4 pt-10">
-        <div className="container-page text-center">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            You bring the idea. We bring it to life.
-          </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
-            Tell us what you&apos;re imagining, your budget, your date and your
-            vision. We&apos;ll bring together the right people, services and
-            details to make it happen.
-          </p>
-        </div>
-      </section>
       <EventTypesGrid types={[...eventTypes]} />
-      <TrustSection />
       <FeaturedPackages packages={[...packages]} />
       <ReviewsSection reviews={[...reviews]} />
-      <HiringSection />
       <FinalCta />
     </>
   );

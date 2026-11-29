@@ -4,9 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Camera, PartyPopper, Sparkles, Gift, Palette, MessageCircle } from "lucide-react";
+import { ArrowRight, Camera, PartyPopper, Sparkles, Gift, Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getWhatsAppUrl } from "@/lib/utils";
 import {
   CelebrationAmbient,
   ConfettiBurst,
@@ -114,19 +113,10 @@ export function HeroSection() {
               </Button>
             </Link>
 
-            {/* Inquire on WhatsApp Action (Replaced Join button) */}
-            <a
-              href={getWhatsAppUrl("Hi ShapeMyMoment Team! I would like to inquire about event planning & creative partner services for my event.")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto"
-            >
-              <Button
-                size="lg"
-                className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold gap-2 shadow-md"
-              >
-                <MessageCircle className="h-5 w-5" />
-                Inquire on WhatsApp
+            <a href="#creatives-section" className="w-full sm:w-auto">
+              <Button size="lg" variant="outline" className="w-full sm:w-auto font-bold gap-2">
+                Browse Partners
+                <ArrowRight className="h-4 w-4" />
               </Button>
             </a>
           </motion.div>

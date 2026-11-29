@@ -9,23 +9,20 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 const footerLinks = [
   {
-    title: "Network",
+    title: "Services",
     links: [
       { href: "/plan-event", label: "Plan Your Event" },
-      { href: "/#creatives-section", label: "Creative Showcase" },
-      { href: "/photographers", label: "Find Creatives" },
+      { href: "/photographers", label: "Browse Partners" },
       { href: "/packages", label: "Packages" },
-      { href: "/calendar", label: "Event Calendar" },
+      { href: "/calendar", label: "Availability Calendar" },
     ],
   },
   {
-    title: "Explore",
+    title: "Company",
     links: [
-      { href: "/rentals", label: "Rentals" },
-      { href: "/store", label: "Store" },
-      { href: "/careers", label: "Careers" },
       { href: "/about", label: "About Us" },
       { href: "/contact", label: "Contact" },
+      { href: "/careers", label: "Careers" },
     ],
   },
   {

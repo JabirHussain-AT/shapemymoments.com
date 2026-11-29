@@ -14,10 +14,7 @@ import { ConfettiBurst } from "@/components/animations/motion";
 const navLinks = [
   { href: "/", label: "Home" },
   { href: "/plan-event", label: "Plan Event" },
-  { href: "/#creatives-section", label: "Creatives" },
-  { href: "/packages", label: "Packages" },
-  { href: "/calendar", label: "Calendar" },
-  { href: "/store", label: "Store" },
+  { href: "/photographers", label: "Partners" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
