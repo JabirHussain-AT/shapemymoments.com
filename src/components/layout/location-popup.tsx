@@ -51,17 +51,17 @@ export function LocationPopup() {
     if (!phone) { setVisible(false); return; }
     setSubmitting(true);
     try {
-      await fetch("/api/photographers/leads", {
+      await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: name || "Quick Enquiry",
           phone,
           email: "",
-          eventType: eventType || "General",
           location,
-          hoursRequired: 4,
-          message: `Landing page quick enquiry. Event: ${eventType || "not specified"}.`,
+          eventType: eventType || "",
+          message: `Landing page enquiry. Event: ${eventType || "not specified"}.`,
+          source: "landing",
         }),
       });
     } catch { /* non-fatal */ }
